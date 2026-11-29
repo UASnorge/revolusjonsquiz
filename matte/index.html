@@ -130,6 +130,11 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:30}
 .rule h2{font-size:17px}.rule{font-size:15.5px;line-height:1.55}
 table.gt{border-collapse:collapse;width:100%;font-size:13px;font-weight:700;text-align:center}table.gt td{border:1px solid var(--line);padding:4px 0}table.gt tr:first-child td,table.gt td:first-child{background:var(--pri2);color:var(--priD)}
 .opt.glow,.chip.glow{border-color:#eab308}
+.lesson h2{font-size:21px;margin:4px 0 10px}.lbody{font-size:17px;line-height:1.6}
+.lq{border-top:2px dashed var(--line);margin-top:12px;padding-top:8px}
+.flow>div{display:grid;grid-template-columns:44px 1fr;column-gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.flow span{grid-row:span 2;font-size:30px;text-align:center}.flow small{color:var(--mut);font-size:14px;line-height:1.35}
+.mock{background:#f7f5ff;border-radius:14px;padding:10px 10px 3px;margin:10px 0}
+.mode.pulse{outline:3px solid var(--pri);animation:pl 1.8s infinite}@keyframes pl{50%{outline-color:#c4b5fd}}
 </style>
 </head>
 <body>
@@ -548,6 +553,67 @@ const RULES={
 const TABLE_TOPICS=['opp','brok','prim','over','rek','neg'];
 function gangetabell(){let h='<tr><td>·</td>'+[1,2,3,4,5,6,7,8,9,10].map(i=>`<td>${i}</td>`).join('')+'</tr>';for(let r=1;r<=10;r++)h+=`<tr><td>${r}</td>`+[1,2,3,4,5,6,7,8,9,10].map(c=>`<td>${r*c}</td>`).join('')+'</tr>';return `<div class="card"><h2>🔢 Gangetabellen</h2><table class="gt">${h}</table></div>`}
 
+/* ---------- «Lær først»: korte leksjoner for den som har glemt ---------- */
+function pizza(n,k,sz){sz=sz||84;const r=sz/2-3,c=sz/2;let g='';for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;g+=`<path d="M${c} ${c}L${(c+r*Math.cos(a0)).toFixed(1)} ${(c+r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(c+r*Math.cos(a1)).toFixed(1)} ${(c+r*Math.sin(a1)).toFixed(1)}Z" fill="${i<k?'#f97316':'#fde7d4'}" stroke="#fff" stroke-width="2"/>`}return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" style="vertical-align:middle" aria-hidden="true">${g}</svg>`}
+function grid100(k){let g='';for(let i=0;i<100;i++)g+=`<rect x="${(i%10)*15}" y="${Math.floor(i/10)*15}" width="13" height="13" rx="2" fill="${i<k?'#ec4899':'#fbe4ef'}"/>`;return `<svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">${g}</svg>`}
+function nline(lo,hi,s,e){const X=v=>14+(v-lo)/(hi-lo)*312;let g='';for(let v=lo;v<=hi;v++){const b=v===0||v%5===0;g+=`<line x1="${X(v)}" y1="${b?30:34}" x2="${X(v)}" y2="${b?50:46}" stroke="#8a84b0" stroke-width="${b?2:1}"/>`;if(b||v===s||v===e)g+=`<text x="${X(v)}" y="66" font-size="12" text-anchor="middle" fill="${v===e?'#16a34a':'#1e1846'}" font-weight="800">${v<0?'−'+(-v):v}</text>`}
+ const arc=e!=null?`<path d="M${X(s)} 36 Q${(X(s)+X(e))/2} ${-4} ${X(e)} 36" fill="none" stroke="#5b3df5" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ar2)"/><circle cx="${X(e)}" cy="40" r="7" fill="#16a34a"/>`:'';
+ return `<svg class="nl" style="height:76px" viewBox="0 0 340 76" aria-hidden="true"><defs><marker id="ar2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b3df5"/></marker></defs><line x1="8" y1="40" x2="332" y2="40" stroke="#8a84b0" stroke-width="2"/>${g}${arc}<circle cx="${X(s)}" cy="40" r="7" fill="#5b3df5"/></svg>`}
+const L_=(t,body,say,q)=>({t,body,say,q});
+const Q_=(q,opts,ok,why)=>({q,opts,ok,why});
+const LESSONS={
+ opp:[
+  L_('Hvorfor stiller vi opp?',`Store tall er vanskelige å regne i hodet. Når du stiller opp, regner du <b>ett siffer om gangen</b>.<br><br>Det viktigste: <b>enere under enere, tiere under tiere, hundrere under hundrere.</b>${ex('   H T E\n   4 1 7\n −   6 1\n ───────')}H = hundrere, T = tiere, E = enere.`,'Vi starter helt fra begynnelsen. Ingen stress!'),
+  L_('Minus uten lån',`Vi regner alltid <b>fra høyre</b> – enerne først.${ex('   58      Enerne: 8 − 3 = 5\n − 23      Tierne: 5 − 2 = 3\n ────\n   35')}`,'Høyre først – akkurat som når du teller penger: kronestykkene først.'),
+  L_('Minus med lån',`Hva hvis det øverste sifferet er for lite?<br><b>52 − 17:</b> Enerne blir 2 − 7. Det går ikke!<br><br>Da <b>låner</b> vi én tier fra naboen. Tenk penger: du veksler en tikrone til ti kronestykker.<br>• 5 tiere blir 4 tiere<br>• 2 enere blir 12 enere${ex('   ⁴\n   52      12 − 7 = 5\n − 17      4 − 1 = 3\n ────\n   35')}`,'Lån er bare veksling av en tier!',Q_('43 − 18. Hva blir enerne?',['5','15','25'],0,'3 − 8 går ikke, så vi låner: 13 − 8 = 5.')),
+  L_('Gange med mente',`<b>15 · 6:</b> Gang fra høyre.<br>• 6 · 5 = 30. Vi skriver <b>0</b>, og <b>3</b> settes i <b>mente</b> (et lite tall over neste kolonne – noe du «husker»).<br>• 6 · 1 = 6, pluss menten 3 = <b>9</b>${ex('    ³\n   15\n ·  6\n ────\n   90')}`,'Mente betyr «husk dette til neste kolonne».',Q_('24 · 3. Hva skriver du på enerplassen?',['2','12','1'],0,'3 · 4 = 12. Du skriver 2, og 1 går i mente.')),
+  L_('Deling: fire steg som gjentas',`<b>Del – Gang – Trekk fra – Flytt ned</b><br><b>84 : 4</b>${ex('84 : 4 = 21\n8           Del: 8 : 4 = 2\n─           Gang: 2 · 4 = 8\n04          Trekk fra: 8 − 8 = 0\n 4          Flytt ned 4\n ─          Del: 4 : 4 = 1 …\n 0')}`,'Del, gang, trekk fra, flytt ned – og så på nytt!',Q_('96 : 3. Hva er første steg?',['9 : 3 = 3','96 − 3 = 93','3 · 96'],0,'Vi begynner med å dele det første sifferet: 9 : 3 = 3.'))],
+ neg:[
+  L_('Tall under null',`Tenk på et termometer: <b>−5 grader</b> er kaldere enn 0 grader.<br>Negative tall står til <b>venstre</b> for null på tallinja.${nline(-10,10,0)}Jo lenger til venstre, jo mindre er tallet.`,'Termometeret er tallinja stilt på høykant.'),
+  L_('Pluss og minus på tallinja',`<b>Minus = gå til venstre. Pluss = gå til høyre.</b><br><br><b>3 − 7:</b> Start på 3, gå 7 steg til venstre. Du havner på <b>−4</b>.${nline(-6,6,3,-4)}`,'Følg pilen med fingeren!',Q_('2 − 5 = ?',['−3','3','−7'],0,'Start på 2 og gå 5 steg ned: 1, 0, −1, −2, −3.')),
+  L_('Når du starter under null',`<b>−4 − 3:</b> Du står på −4 og går 3 steg <b>enda lenger ned</b> → <b>−7</b>${nline(-10,2,-4,-7)}<b>−4 + 6:</b> Du går 6 steg opp → <b>2</b>`,'',Q_('−6 − 2 = ?',['−8','−4','8'],0,'Du står på −6 og går 2 steg lenger ned: −8.')),
+  L_('Gange og dele med negative tall',`Regn ut tallene som vanlig. Finn så <b>fortegnet</b>:<br><br><b>Like fortegn → pluss.</b> &nbsp;(−3) · (−5) = 15<br><b>Ulike fortegn → minus.</b> &nbsp;(−3) · 5 = −15<br><br>Det samme gjelder for deling: (−12) : 4 = −3`,'Like gir pluss, ulike gir minus.',Q_('(−4) · (−2) = ?',['8','−8','−6'],0,'4 · 2 = 8. To minus (like fortegn) gir pluss.')),
+  L_('Hvilket tall er minst?',`På tallinja er tallet lengst til venstre minst.<br><b>−5 &lt; −1 &lt; 0 &lt; 0,5 &lt; 3</b><br><br>Pass på: <b>−5 er mindre enn −0,05</b>, fordi −5 er mye lenger fra null.`,'',Q_('Hvilket tall er minst?',['−5','−0,5','0,05'],0,'−5 ligger lengst til venstre på tallinja.')),
+  L_('Brøk, desimaltall og prosent',`For å sammenligne slike tall gjør du alle om til <b>desimaltall</b>:<br>${fr(1,2)} = 1 : 2 = 0,5<br>${fr(3,4)} = 3 : 4 = 0,75<br>25 % = 0,25 (del på 100)`,'Når alle er desimaltall, er det lett å se hvem som er størst.',Q_('Hvilket tall er størst?',[fr(3,4),'0,7','72 %'],0,`${fr(3,4)} = 0,75, og 72 % = 0,72. Så ${fr(3,4)} er størst.`))],
+ brok:[
+  L_('Hva er en brøk?',`${pizza(8,3)}&nbsp; Pizzaen er delt i <b>8</b> like store biter, og <b>3</b> er spist.<br><br>Det skriver vi ${fr(3,8)}.<br><b>Nevneren</b> (nede) = hvor mange like biter det hele er delt i.<br><b>Telleren</b> (oppe) = hvor mange biter vi teller.`,'Brøk er bare biter av noe helt.',Q_(`${pizza(6,4,60)} Hvilken brøk er farget?`,[fr(4,6),fr(6,4),fr(2,6)],0,'Det er 6 biter, og 4 av dem er farget: 4 over 6.')),
+  L_('Like mye – forskjellig brøk',`${pizza(2,1,60)} ${pizza(4,2,60)} ${pizza(8,4,60)}<br>${fr(1,2)} = ${fr(2,4)} = ${fr(4,8)} – like mye pizza!<br><br><b>Forkorte</b> = dele teller og nevner på det samme tallet.<br>${fr(6,8)} → del begge på 2 → ${fr(3,4)}`,'Forkorting gjør brøken enklere, men ikke mindre.',Q_(`Forkort ${fr(4,10)}`,[fr(2,5),fr(2,10),fr(4,5)],0,'Del både 4 og 10 på 2.')),
+  L_('Pluss og minus',`Du kan bare legge sammen biter som er <b>like store</b> (lik nevner).<br>${fr(1,4)} + ${fr(2,4)} = ${fr(3,4)} &nbsp; (nevneren forandres ikke!)<br><br>Ulike nevnere? Gjør dem like først:<br>${fr(1,2)} + ${fr(1,4)} = ${fr(2,4)} + ${fr(1,4)} = ${fr(3,4)}`,'Like store biter først – så kan du telle.',Q_(`${fr(1,3)} + ${fr(1,6)} = ?`,[fr(1,2),fr(2,9),fr(2,6)],0,`${fr(1,3)} = ${fr(2,6)}. Så ${fr(2,6)} + ${fr(1,6)} = ${fr(3,6)} = ${fr(1,2)}.`)),
+  L_('Gange brøker',`Den enkleste regelen: <b>teller · teller</b> og <b>nevner · nevner</b>.<br>${fr(2,3)} · ${fr(1,4)} = ${fr('2 · 1','3 · 4')} = ${fr(2,12)} = ${fr(1,6)}`,'Her trenger du ikke fellesnevner!'),
+  L_('Dele brøker',`<b>Snu den andre brøken og gang.</b><br>${fr(1,2)} : ${fr(1,4)} = ${fr(1,2)} · ${fr(4,1)} = ${fr(4,2)} = 2<br><br>Gir det mening? Hvor mange kvarte pizzaer får plass i en halv? <b>2!</b>`,'',Q_(`${fr(1,3)} : ${fr(1,6)} = ?`,['2',fr(1,18),fr(1,2)],0,`${fr(1,3)} · ${fr(6,1)} = ${fr(6,3)} = 2.`)),
+  L_('Brøk av et tall',`<b>${fr(3,4)} av 20:</b><br>1. Finn én del: 20 : 4 = 5<br>2. Gang med telleren: 3 · 5 = <b>15</b>`,'Først én bit – så så mange biter du skal ha.',Q_(`${fr(2,5)} av 30 = ?`,['12','6','15'],0,'30 : 5 = 6, og 2 · 6 = 12.'))],
+ pro:[
+  L_('Prosent betyr «av hundre»',`${grid100(25)}<br>25 av 100 ruter er farget. Det er <b>25 %</b>.<br>25 % = ${fr(25,100)} = 0,25`,'Prosent er bare hundredeler.'),
+  L_('Prosenter du bør kunne',`<b>100 %</b> = alt<br><b>50 %</b> = halvparten<br><b>25 %</b> = en firedel<br><b>10 %</b> = en tidel (del på 10)<br><b>1 %</b> = en hundredel (del på 100)`,'',Q_('50 % av 80 = ?',['40','50','30'],0,'50 % er halvparten. Halvparten av 80 er 40.')),
+  L_('10 %-trikset',`Finn 10 % ved å dele på 10. Bygg videre derfra!<br><b>10 %</b> av 350 = 35<br><b>20 %</b> = 2 · 35 = 70<br><b>5 %</b> = halvparten av 10 % = 17,5<br><b>15 %</b> = 35 + 17,5 = 52,5`,'Med 10 %-trikset klarer du nesten alt uten kalkulator.',Q_('30 % av 200 = ?',['60','30','600'],0,'10 % av 200 = 20. 30 % = 3 · 20 = 60.')),
+  L_('Hvor mange prosent?',`<b>12 av 25</b> – hvor mange prosent?<br>Som brøk: ${fr(12,25)}. Utvid til hundredeler: ${fr(48,100)} = <b>48 %</b><br><br>Med kalkulator: 12 : 25 = 0,48 → gang med 100 → <b>48 %</b>`,'Delen deler du på det hele.',Q_('15 av 50 = ?',['30 %','15 %','35 %'],0,`${fr(15,50)} = ${fr(30,100)} = 30 %.`)),
+  L_('Med kalkulator',`Gjør prosenten om til desimaltall (del på 100), og gang:<br>25 % av 800 = 800 · 0,25 = <b>200</b><br><br><b>Rabatt:</b> det du sparer. <b>Ny pris</b> = pris − rabatt.`,'',Q_('25 % rabatt på 400 kr. Hvor mye sparer du?',['100 kr','25 kr','300 kr'],0,'400 · 0,25 = 100 kr.'))],
+ prim:[
+  L_('Faktorer',`Når vi ganger tall, kalles tallene <b>faktorer</b>.<br>12 = 3 · 4 &nbsp;eller&nbsp; 12 = 2 · 6<br>3, 4, 2 og 6 er faktorer i 12.`,'Faktorer er byggeklossene i et tall.'),
+  L_('Primtall',`Et <b>primtall</b> kan bare deles på 1 og seg selv.<br><b>2, 3, 5, 7, 11, 13, 17, 19 …</b><br><br>• 9 er ikke primtall (9 = 3 · 3)<br>• 1 er ikke primtall`,'Primtall er byggeklosser som ikke kan deles opp mer.',Q_('Hvilket er et primtall?',['7','9','15'],0,'7 kan bare deles på 1 og 7. 9 = 3 · 3 og 15 = 3 · 5.')),
+  L_('Lure regler',`<b>2</b> går opp hvis tallet er et partall (slutter på 0, 2, 4, 6, 8).<br><b>3</b> går opp hvis tverrsummen er i 3-gangen: 51 → 5 + 1 = 6 ✔<br><b>5</b> går opp hvis tallet slutter på 0 eller 5.`,'',Q_('Går 3 opp i 51?',['Ja','Nei'],0,'Tverrsummen 5 + 1 = 6 er i 3-gangen, så ja: 51 = 3 · 17.')),
+  L_('Trappa',`<b>Primtallsfaktorisering</b> = skriv tallet som et gangestykke med bare primtall.<br>Del på det minste primtallet som går opp, og fortsett til du kommer til 1:${ex('60 | 2\n30 | 2\n15 | 3\n 5 | 5\n 1')}60 = 2 · 2 · 3 · 5 = 2<sup>2</sup> · 3 · 5`,'Primtallene til høyre er svaret.',Q_('Hva er første steg for 45?',['Del på 3','Del på 2','Del på 9'],0,'45 er et oddetall, så 2 går ikke. Tverrsummen 4 + 5 = 9, så 3 går opp. (9 er ikke primtall.)'))],
+ over:[
+  L_('Hva er et overslag?',`Et <b>overslag</b> er et omtrentlig svar du regner i hodet.<br>Du runder av til «runde» tall og skriver ≈ (omtrent lik).<br>799 ≈ 800 &nbsp; 199 ≈ 200 &nbsp; 1 190 ≈ 1 200`,'Overslag brukes i butikken hele tiden!'),
+  L_('Overslag på pluss og minus',`Sofia har 2000 kr. Hun kjøper for 799 + 199 + 499 kr.<br>≈ 800 + 200 + 500 = 1500<br>Igjen ≈ 2000 − 1500 = <b>500 kr</b>`,'',Q_('398 + 201 ≈ ?',['600','500','700'],0,'398 ≈ 400 og 201 ≈ 200. 400 + 200 = 600.')),
+  L_('Overslag på gange',`49 · 21 ≈ 50 · 20<br>Gang uten nullene: 5 · 2 = 10. Legg på nullene: <b>1000</b>`,'',Q_('31 · 19 ≈ ?',['600','60','6000'],0,'30 · 20: 3 · 2 = 6, og to nuller = 600.'))],
+ std:[
+  L_('10-potenser',`10<sup>2</sup> = 10 · 10 = 100<br>10<sup>3</sup> = 1 000<br>10<sup>6</sup> = 1 000 000 (en million)<br><br><b>Eksponenten forteller hvor mange nuller.</b>`,'Store tall med mange nuller blir korte og ryddige.'),
+  L_('Standardform for store tall',`Standardform: <b>et tall mellom 1 og 10</b> · 10-potens.<br>45 000 = 4,5 · 10<sup>4</sup><br>Kommaet hopper fra slutten av 45 000 og 4 plasser til venstre: 4,5 000 → 4 hopp → eksponent 4.`,'',Q_('3 000 = ?',['3 · 10<sup>3</sup>','30 · 10<sup>2</sup>','3 · 10<sup>4</sup>'],0,'Tre nuller → 10<sup>3</sup>. (30 · 10<sup>2</sup> er riktig verdi, men 30 er ikke mellom 1 og 10.)')),
+  L_('Små tall',`Små tall får <b>negativ</b> eksponent.<br>0,0005 = 5 · 10<sup>−4</sup><br>Kommaet hopper 4 plasser til høyre for å komme forbi 5-tallet.`,'Stort tall: pluss. Lite tall (under 1): minus.',Q_('0,02 = ?',['2 · 10<sup>−2</sup>','2 · 10<sup>2</sup>','2 · 10<sup>−3</sup>'],0,'Kommaet hopper 2 plasser til høyre: 2 · 10<sup>−2</sup>.')),
+  L_('Gange i standardform',`Gang tallene foran, og <b>legg sammen eksponentene</b>:<br>2 · 10<sup>3</sup> · 3 · 10<sup>4</sup> = 6 · 10<sup>7</sup>`,'',Q_('10<sup>2</sup> · 10<sup>5</sup> = ?',['10<sup>7</sup>','10<sup>10</sup>','100<sup>7</sup>'],0,'2 + 5 = 7.'))],
+ rek:[
+  L_('Hvorfor rekkefølge?',`Hva er 2 + 3 · 4?<br>Regner du fra venstre, får du 20. Men riktig svar er <b>14</b>!<br>Alle må regne i samme rekkefølge for å få samme svar.`,'Matte har trafikkregler – de står på neste side.'),
+  L_('Regnerekkefølgen',`1. <b>Pa</b>renteser<br>2. <b>Po</b>tenser<br>3. <b>Ga</b>nge og dele (fra venstre)<br>4. <b>Pl</b>uss og minus (fra venstre)<br><br>Huskeregel: <b>«Pa-Po-Ga-Pl»</b>`,'Pa-Po-Ga-Pl!',Q_('10 − 2 · 3 = ?',['4','24','6'],0,'Gange først: 2 · 3 = 6. Så 10 − 6 = 4.')),
+  L_('Potenser',`3<sup>2</sup> = 3 · 3 = 9<br>2<sup>3</sup> = 2 · 2 · 2 = 8<br><br>Vanlig feil: 3<sup>2</sup> er <b>ikke</b> 3 · 2!`,'',Q_('4<sup>2</sup> = ?',['16','8','6'],0,'4 · 4 = 16.')),
+  L_('Parenteser',`Det i parentes regnes alltid først:<br>(10 − 2) · 3 = 8 · 3 = 24<br>10 − 2 · 3 = 10 − 6 = 4`,'',Q_('2 · (3 + 4) = ?',['14','10','24'],0,'Parentesen først: 3 + 4 = 7. Så 2 · 7 = 14.')),
+  L_('Brøkstrek',`${fr('8 + 4','2 · 3')}<br>Regn ut telleren for seg: 8 + 4 = 12<br>Regn ut nevneren for seg: 2 · 3 = 6<br>Del til slutt: 12 : 6 = <b>2</b>`,'Brøkstreken er som en usynlig parentes.')],
+ prob:[
+  L_('Tekstoppgaver i 5 steg',`1. <b>Hva vet jeg?</b> Finn tallene.<br>2. <b>Hva skal jeg finne?</b><br>3. <b>Lag en plan</b> – tegn gjerne!<br>4. <b>Regn ut</b>, og skriv regnestykkene.<br>5. <b>Er svaret rimelig?</b>`,'Det er lov å bruke kalkulator i del 3 – men skriv regnestykket!'),
+  L_('Eksempel',`<b>Et headset koster 800 kr. Du får 25 % rabatt. Hva sparer du?</b><br>1. Jeg vet: 800 kr og 25 %<br>2. Jeg skal finne: rabatten i kroner<br>3. Plan: 25 % = 0,25, så 800 · 0,25<br>4. 800 · 0,25 = <b>200 kr</b><br>5. 200 er en firedel av 800 – rimelig ✔`,''),
+  L_('Deler av en helhet',`Hele kommunen = ${fr(16,16)}. Kjenner du noen deler, er resten det som er igjen.<div class="strip">${'<i style="background:#f97316"></i>'.repeat(1)+'<i style="background:#0ea5e9"></i>'.repeat(2)+'<i style="background:#ec4899"></i>'.repeat(3)+'<i style="background:#16a34a"></i>'.repeat(10)}</div>${fr(1,16)} + ${fr(2,16)} + ${fr(3,16)} = ${fr(6,16)}. Resten er ${fr(10,16)}.<br>Er ${fr(10,16)} = 24 000, er ${fr(1,16)} = 2 400.`,'Tegn en strimmel – da ser du det!'),
+  L_('Finn alle løsninger',`Gå <b>systematisk</b> – prøv 1, 2, 3 … så glemmer du ingen.<br>Tjent 12 kr, hele kroner per drops:<br>12 · 1 kr, 6 · 2 kr, 4 · 3 kr, 3 · 4 kr, 2 · 6 kr, 1 · 12 kr`,'',Q_('På hvor mange måter kan du tjene 6 kr (hele kroner per drops)?',['4','3','6'],0,'Prisene 1, 2, 3 og 6 kr går opp i 6. Det gir 4 løsninger.'))]};
+
 /* ---------- øvingsheftet ---------- */
 const pre=s=>`<div class="pre">${s}</div>`;
 const HEFT=[
@@ -711,7 +777,7 @@ function demoShow(){const step=S.task.steps[S.cur],st=S.st[S.cur];reveal(step,st
 function demoNext(){if(S.cur<S.task.steps.length-1){S.cur++;demoShow();renderTask()}
  else{S.demo.end=true;S.msg={html:S.demo.review?'Sånn ble hele løsningen. 👍':`${S.task.sol?`<b>${S.task.sol}</b><br>`:''}Sånn gjør vi det! <b>Nå er det din tur</b> – med andre tall. Jeg hjelper deg underveis. 💪`,kind:'ok',mood:'wow'};renderTask()}}
 function exitDemo(){const sv=S.demo.saved;Object.assign(S,{task:sv.task,st:sv.st,cur:sv.cur,finished:sv.finished,msg:sv.msg,glow:false,demo:null});if(!S.finished)S.st[S.cur].t0=Date.now();go('task')}
-function openRule(){clearTimeout(S.hes);go('rule')}
+function openRule(){clearTimeout(S.hes);S.ruleTopic=null;go('rule')}
 function backToTask(){if(!S.finished&&!S.demo)S.st[S.cur].t0=Date.now();go('task')}
 function advance(prefix){const t=S.task;let n=S.cur+1;while(n<t.steps.length&&S.st[n].done)n++;if(n>=t.steps.length)return finishTask(prefix);S.cur=n;enterStep(prefix);renderTask()}
 function finishTask(prefix){const t=S.task,R_=S.round,p=P(),L=lvl();S.finished=true;
@@ -747,7 +813,7 @@ function quit(){clearTimeout(S.hes);save();go('home')}
 
 /* ---------- visning ---------- */
 const VIEWS={};
-function go(v,extra){clearTimeout(S.hes);Object.assign(S,{view:v},extra||{});$('#app').innerHTML=VIEWS[v]();window.scrollTo(0,0);if(v==='task')afterTask()}
+function go(v,extra){clearTimeout(S.hes);try{speechSynthesis.cancel()}catch(e){}if(v==='home'&&P()&&!P().seenIntro)v='intro';Object.assign(S,{view:v},extra||{});$('#app').innerHTML=VIEWS[v]();window.scrollTo(0,0);if(v==='task')afterTask()}
 function renderTask(){clearTimeout(S.hes);$('#app').innerHTML=VIEWS.task();afterTask()}
 function afterTask(){const el=document.querySelector('.slot.on');if(S.shake!=null){document.querySelectorAll('.shk').forEach(e=>e.classList.add('shake'))}S.shake=null;armHes();
  if(el){const r=el.getBoundingClientRect(),padH=($('.dock')||{offsetHeight:0}).offsetHeight;const lim=window.innerHeight-padH-14;if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'smooth'});else if(r.top<60)window.scrollBy({top:r.top-80,behavior:'smooth'})}}
@@ -765,13 +831,13 @@ VIEWS.start=()=>{const names=Object.keys(DB.players);return `<div style="text-al
 <div class="card"><h2>Hva heter du?</h2><input class="name" id="nm" placeholder="Fornavn" maxlength="20" autocomplete="off"><div id="nmerr" style="color:var(--bad);font-size:13px;min-height:18px;margin:4px 0"></div><button class="btn" onclick="addPlayer()">Start ✈️</button></div>
 ${names.length?`<div class="card"><h2>Fortsett som</h2><div class="list">${names.map(n=>`<button onclick="selPlayer('${encodeURIComponent(n)}')"><span style="font-size:24px">${rankOf(DB.players[n].xp).r[2]}</span>${esc(n)}<span class="sp"></span><span class="mut">${DB.players[n].xp} XP</span></button>`).join('')}</div></div>`:''}`};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function addPlayer(){const n=($('#nm').value||'').trim();if(!n){$('#nmerr').textContent='Skriv navnet ditt først.';return}if(!DB.players[n])DB.players[n]=newPlayer(n);DB.cur=n;save();go(P().seenHelp?'home':'help')}
+function addPlayer(){const n=($('#nm').value||'').trim();if(!n){$('#nmerr').textContent='Skriv navnet ditt først.';return}if(!DB.players[n])DB.players[n]=newPlayer(n);DB.cur=n;save();go('home')}
 function selPlayer(n){DB.cur=decodeURIComponent(n);save();go('home')}
 
 function todayPlan(){const d=today();let i=PLAN.findIndex(x=>x.d===d);if(i<0)i=d<PLAN[0].d?0:PLAN.length-1;return {i,pl:PLAN[i],isToday:PLAN[i].d===d}}
 function itemDone(it,log){if(!log)return false;if(it[0]==='t')return (log['t:'+it[1]]||0)>=1;if(it[0]==='f')return (log.f||0)>=1;if(it[0]==='p')return (log.p||0)>=1;if(it[0]==='h')return (log.h||0)>=3;return false}
-function itemLabel(it){if(it[0]==='t'){const T=TT(it[1]);return `${T.ico} En runde ${T.name.toLowerCase()}`}if(it[0]==='f')return '🪤 Tøm litt av Feilfella';if(it[0]==='p')return '🎯 Prøvemodus';if(it[0]==='h')return '📝 '+it[1];return it[1]}
-function itemGo(it){if(it[0]==='t')return `startRound('topic','${it[1]}')`;if(it[0]==='f')return `startRound('trap')`;if(it[0]==='p')return `startRound('exam')`;if(it[0]==='h')return `go('heft')`;return ''}
+function itemLabel(it){if(it[0]==='t'){const T=TT(it[1]),l=((P()||{}).learned||{})[it[1]];return `${T.ico} ${l?'Øv':'Lær og øv'}: ${T.name.toLowerCase()}`}if(it[0]==='f')return '🪤 Tøm litt av Feilfella';if(it[0]==='p')return '🎯 Prøvemodus';if(it[0]==='h')return '📝 '+it[1];return it[1]}
+function itemGo(it){if(it[0]==='t')return `openTopic('${it[1]}')`;if(it[0]==='f')return `startRound('trap')`;if(it[0]==='p')return `startRound('exam')`;if(it[0]==='h')return `go('heft')`;return ''}
 VIEWS.home=()=>{const p=P(),{r,nx}=rankOf(p.xp),dl=daysLeft(),{pl,isToday}=todayPlan(),log=p.log[today()],ds=dayStreak(p);
  const prog=nx?Math.round((p.xp-r[0])/(nx[0]-r[0])*100):100;
  const greet=dl>0?`${dl} ${dl===1?'dag':'dager'} til fagdagen. ${pick(['Vi tar det steg for steg!','Litt hver dag er det beste!','Klar for en tur?'])}`:dl===0?'I dag er det fagdag! Du er klar. Lykke til! 🍀':'Fagdagen er over – godt jobbet! Du kan fortsatt øve.';
@@ -781,7 +847,7 @@ ${guideHTML({html:`<b>Hei ${esc(p.name)}!</b> ${greet}`,mood:'happy'},64)}
 <div class="card" style="padding:10px 14px"><div class="row" style="font-size:13px;font-weight:800"><span>${r[2]} ${r[1]}</span><span class="sp"></span><span class="mut">${nx?`${nx[0]-p.xp} XP til ${nx[2]} ${nx[1]}`:'Høyeste rang!'}</span></div><div class="bar" style="margin-top:6px"><i style="width:${prog}%"></i></div></div>
 <div class="card"><div class="row"><h2 style="margin:0">🗓️ ${isToday?'Dagens oppdrag':'Oppdrag'}</h2><span class="sp"></span><button class="btn2" style="padding:5px 10px;font-size:13px" onclick="go('plan')">Hele planen</button></div><div class="mut" style="font-size:13px;margin:2px 0 4px">${pl.l}</div>
 ${pl.it.map(it=>{const d=itemDone(it,log);const g=itemGo(it);return `<button class="mission" ${g?`onclick="${g}"`:''}>${itemLabel(it)}<span class="ck">${it[0]==='x'?'':d?'✅':'▶️'}</span></button>`}).join('')}</div>
-<h3>Temakartet</h3><div class="tiles">${TOPICS.map(T=>{const m=p.m[T.id];return `<button class="tile" onclick="startRound('topic','${T.id}')"><div class="ic">${T.ico}</div><div class="nm">${T.name}</div>${starHTML(starsOf(m||0))}<div class="bar" style="margin:5px 10px 0;height:5px"><i style="width:${m||0}%"></i></div></button>`}).join('')}</div>
+<h3>Temakartet</h3><div class="tiles">${TOPICS.map(T=>{const m=p.m[T.id];return `<button class="tile" onclick="openTopic('${T.id}')"><div class="ic">${T.ico}</div><div class="nm">${T.name}</div>${starHTML(starsOf(m||0))}<div class="bar" style="margin:5px 10px 0;height:5px"><i style="width:${m||0}%"></i></div></button>`}).join('')}</div>
 <h3>Flere måter å øve på</h3>
 <button class="mode" onclick="${p.ff.length?"startRound('trap')":"toast('Feilfella er tom – bra! Oppgaver du sliter med, havner her.')"}"><span class="ic">🪤</span><span><b>Feilfella ${p.ff.length?`(${p.ff.length})`:''}</b><small>Oppgavetyper du har bommet på – med nye tall</small></span></button>
 <button class="mode" onclick="go('heft')"><span class="ic">📝</span><span><b>Heftet på papir</b><small>Oppgavene fra øvingsheftet – regn på papir, sjekk steg for steg</small></span></button>
@@ -812,16 +878,54 @@ ${guideHTML({html:'Jeg er Pi-loten, veilederen din. Her er symbolene du møter:'
 <div><span>🏅</span><span><b>Medaljer og ranger.</b> Fra 🎒 Lærling til 🎓 Mattemester.</span></div>
 </div>
 <div class="card"><h2>Tastaturet</h2><div style="font-size:15px;line-height:1.6"><b>−</b> gjør tallet negativt · <b>,</b> er komma · <b>⌫</b> sletter · <b>✓</b> sjekker svaret.<br>I oppstillinger med ett siffer per rute sjekkes svaret med en gang.</div></div>
-<button class="btn" onclick="go('home')">Jeg er klar! ✈️</button><div style="height:10px"></div>`};
+<button class="btn2" style="width:100%;margin-bottom:10px" onclick="S.ii=0;go('intro')">🎬 Se omvisningen på nytt</button><button class="btn" onclick="go('home')">Jeg er klar! ✈️</button><div style="height:10px"></div>`};
 
 VIEWS.plan=()=>{const p=P(),d=today();return `<div class="top"><button class="xbtn" onclick="go('home')" aria-label="Tilbake">←</button><h1>Planen mot fagdagen</h1></div>
 ${guideHTML({html:'Ca. 20 minutter om dagen holder. Ta oppdragene i rekkefølge – og husk Feilfella!',mood:'happy'},50)}
 ${PLAN.map(pl=>`<div class="card" style="${pl.d===d?'outline:3px solid var(--pri)':''}"><div class="row"><b>${pl.l}</b>${pl.d===d?'<span class="sp"></span><span class="pill" style="background:var(--pri2)">I dag</span>':''}</div>${pl.it.map(it=>{const g=itemGo(it);return `<button class="mission" ${g?`onclick="${g}"`:''}>${itemLabel(it)}<span class="ck">${it[0]==='x'?'':itemDone(it,p.log[pl.d])?'✅':'○'}</span></button>`}).join('')}</div>`).join('')}`};
 
-VIEWS.rule=()=>{const T=TT(S.task.topic);return `<div class="top"><button class="xbtn" onclick="backToTask()" aria-label="Tilbake">←</button><h1>📖 ${T.ico} ${T.name}</h1></div>
+VIEWS.rule=()=>{const T=TT(S.ruleTopic||S.task.topic),bk=S.ruleTopic?`openTopic('${S.ruleTopic}')`:'backToTask()';return `<div class="top"><button class="xbtn" onclick="${bk}" aria-label="Tilbake">←</button><h1>📖 ${T.ico} ${T.name}</h1></div>
 ${guideHTML({html:'Her er huskereglene for temaet. Les dem – og gå tilbake til oppgaven når du er klar.',mood:'happy'},48)}
 ${(RULES[T.id]||[]).map(c=>`<div class="card rule"><h2>${c[0]}</h2><div>${c[1]}</div></div>`).join('')}${TABLE_TOPICS.includes(T.id)?gangetabell():''}
-<button class="btn" onclick="backToTask()">Tilbake til oppgaven ✏️</button><div style="height:16px"></div>`};
+<button class="btn" onclick="${bk}">${S.ruleTopic?'Tilbake':'Tilbake til oppgaven ✏️'}</button><div style="height:16px"></div>`};
+
+/* ---------- omvisning, temaside og leksjoner ---------- */
+const INTRO=[
+ {t:'Hei! Jeg er Pi-loten 🚁',b:`Jeg er en matte-drone, og jeg skal hjelpe deg å bli klar til <b>fagdagen i matte fredag 4. desember</b>.<br><br>Har du glemt mye av matten? <b>Det er helt vanlig!</b> Vi tar det fra starten, ett lite steg om gangen.`},
+ {t:'Slik fungerer opplegget',b:`<div class="flow"><div><span>🗺️</span><b>1. Velg et tema</b><small>Ni temaer – akkurat de samme som i øvingsheftet.</small></div><div><span>🎓</span><b>2. Lær først</b><small>Korte sider som forklarer alt fra bunnen, med små spørsmål underveis.</small></div><div><span>👀</span><b>3. Se et eksempel</b><small>Jeg løser en oppgave steg for steg mens du ser på.</small></div><div><span>✏️</span><b>4. Øv selv</b><small>Du regner – jeg hjelper deg når du står fast.</small></div><div><span>⭐</span><b>5. Bli god!</b><small>Bronse, sølv og gull i hvert tema.</small></div></div>`},
+ {t:'Når du øver',b:`Du fyller inn ett tall om gangen i ruta som <b>lyser lilla</b> – akkurat som på papiret.<div class="mock"><div class="helpers"><button>📖 Regel</button><button>👀 Eksempel</button><button class="hbtn">💡 Hint</button></div></div><b>📖 Regel</b> – huskeregler og gangetabellen<br><b>👀 Eksempel</b> – jeg viser en lik oppgave steg for steg<br><b>💡 Hint</b> – tips 1, 2 og 3. Det siste viser svaret, så skriver du det inn selv<br><b>🧭 Plan</b> – den grønne boksen sier hvordan du løser oppgaven<br><b>🔊</b> – trykk på høyttaleren, så leser jeg opp`},
+ {t:'Ingen stress',b:`⏱️ <b>Ingenting går på tid.</b> Ta den tiden du trenger.<br>⚡ Men svarer du raskt, får du <b>lynbonus</b>.<br>🪤 Oppgaver du bommer på, havner i <b>Feilfella</b>, så du får øve på dem igjen.<br>📝 <b>Heftet på papir</b>: oppgavene fra øvingsheftet med løsning steg for steg.<br>🎯 <b>Prøvemodus</b>: som på fagdagen, uten hjelp.`},
+ {t:'Dagens oppdrag',b:`På forsiden står <b>Dagens oppdrag</b>. Følg det, så rekker du alt før fagdagen. Rundt <b>20 minutter om dagen</b> holder.<br><br>Er du klar? Da flyr vi! ✈️`}];
+VIEWS.intro=()=>{const i=S.ii||0,c=INTRO[i],n=INTRO.length;
+ return `<div style="text-align:center;margin:14px 0 4px">${pilot(i===0?120:80,i===n-1?'wow':'happy')}</div><div class="dots" style="justify-content:center;margin-bottom:10px">${INTRO.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
+<div class="card lesson"><h2>${c.t}</h2><div class="lbody">${c.b}</div><button class="spk" style="float:none;margin-top:8px" onclick="speakEl(this.parentNode)" aria-label="Les opp">🔊</button></div>
+<div class="row">${i>0?'<button class="btn2" onclick="S.ii--;go(\'intro\')">← Tilbake</button>':''}<button class="btn" style="flex:1" onclick="${i<n-1?"S.ii++;go('intro')":'endIntro()'}">${i<n-1?'Neste ▶':'Til temakartet 🗺️'}</button></div><div style="height:14px"></div>`};
+function endIntro(){const p=P();p.seenIntro=true;p.seenHelp=true;save();S.ii=0;go('home')}
+function speakEl(el){try{const b=el.cloneNode(true);b.querySelectorAll('button,.spk').forEach(e=>e.remove());b.querySelectorAll('.fr').forEach(f=>{const c=f.children;f.replaceWith(` ${c[0].textContent} delt på ${c[1].textContent} `)});b.querySelectorAll('sup').forEach(x=>x.replaceWith(` opphøyd i ${x.textContent} `));
+ const tx=b.textContent.replace(/·/g,' ganger ').replace(/−/g,' minus ').replace(/ : /g,' delt på ').replace(/≈/g,' omtrent ').replace(/=/g,' er ').replace(/%/g,' prosent ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'');
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tx);u.lang='nb-NO';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^(nb|no|nn)/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function openTopic(id){S.topic=id;go('topic')}
+VIEWS.topic=()=>{const p=P(),T=TT(S.topic),m=p.m[T.id]||0,learned=(p.learned||{})[T.id];
+ return `<div class="top"><button class="xbtn" onclick="go('home')" aria-label="Tilbake">←</button><h1>${T.ico} ${T.name}</h1></div>
+${guideHTML({html:learned?'Velkommen tilbake! Vil du øve, eller repetere litt først?':'<b>Start med «Lær først».</b> Det tar bare noen minutter, og så husker du hvordan det gjøres. Etterpå øver vi sammen.',mood:'happy'},56)}
+<div class="card"><div class="row"><b>Din mestring</b><span class="sp"></span>${starHTML(starsOf(m))}</div><div class="bar" style="margin-top:6px;height:10px"><i style="width:${m}%"></i></div><div class="mut" style="font-size:13px;margin-top:4px">${T.sub}</div></div>
+<button class="mode ${learned?'':'pulse'}" onclick="startLesson('${T.id}')"><span class="ic">🎓</span><span><b>1. Lær først ${learned?'✅':''}</b><small>${LESSONS[T.id].length} korte sider med forklaring og små spørsmål</small></span></button>
+<button class="mode" onclick="startRound('topic','${T.id}')"><span class="ic">✏️</span><span><b>2. Øv – 5 oppgaver</b><small>Jeg viser et eksempel først og hjelper deg underveis</small></span></button>
+<button class="mode" onclick="S.ruleTopic='${T.id}';go('rule')"><span class="ic">📖</span><span><b>Huskeregler</b><small>Det viktigste på ett sted – og gangetabellen</small></span></button><div style="height:14px"></div>`};
+function startLesson(id){S.les={t:id,i:0,ans:{},wx:{},ord:{}};S.lmsg=null;go('lesson')}
+VIEWS.lesson=()=>{const L=S.les,T=TT(L.t),cards=LESSONS[L.t],n=cards.length;
+ const dots=cards.map((_,k)=>`<i class="${k<L.i?'d':k===L.i?'c':''}"></i>`).join('')+`<i class="${L.i>=n?'c':''}"></i>`;
+ const top=`<div class="top"><button class="xbtn" onclick="openTopic('${L.t}')" aria-label="Tilbake">←</button><b style="font-size:15px">🎓 Lær: ${T.name}</b><span class="sp"></span><div class="dots">${dots}</div></div>`;
+ if(L.i>=n)return top+`<div style="text-align:center;margin:10px 0">${pilot(110,'wow')}</div><div class="card lesson" style="text-align:center"><h2>Bra jobba! 🎉</h2><div class="lbody">Nå har du repetert <b>${T.name.toLowerCase()}</b>.<br>Nå øver vi. Den første oppgaven løser jeg sammen med deg som et eksempel – og du kan alltid trykke <b>📖 Regel</b> for å se reglene igjen.</div></div>
+<button class="btn g" onclick="finishLesson()">Start øving ✏️</button><div style="height:10px"></div><button class="btn2" style="width:100%" onclick="S.les.i=0;go('lesson')">Les én gang til</button><div style="height:14px"></div>`;
+ const c=cards[L.i],answered=L.ans[L.i],wx=L.wx[L.i]||[];
+ const quiz=c.q?`<div class="lq"><div style="font-weight:800;margin:4px 0 6px">🤔 Sjekk deg selv: ${c.q.q}</div>${(L.ord[L.i]=L.ord[L.i]||shuffle(c.q.opts.map((_,k)=>k))).map(j=>{const o=c.q.opts[j];return `<button class="opt ${answered&&j===c.q.ok?'right':wx.includes(j)?'wx':''}" ${answered?'':`onclick="lesAns(${j})"`}>${answered&&j===c.q.ok?'✅ ':''}${o}</button>`}).join('')}${answered?`<div class="hstep" style="background:var(--ok2)">${c.q.why}</div>`:''}</div>`:'';
+ return top+guideHTML(S.lmsg||{html:c.say||'Les i ro og fred. Trykk «Neste» når du er klar.',mood:'happy'},54)+
+ `<div class="card lesson"><div class="mut" style="font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px">Side ${L.i+1} av ${n}</div><h2>${c.t}</h2><div class="lbody">${c.body}</div><button class="spk" style="float:none;margin-top:8px" onclick="speakEl(this.parentNode.querySelector('.lbody'))" aria-label="Les opp">🔊</button>${quiz}</div>
+<div class="row">${L.i>0?'<button class="btn2" onclick="lesNav(-1)">← Tilbake</button>':''}<button class="btn" style="flex:1" onclick="lesNav(1)">Neste ▶</button></div><div style="height:14px"></div>`};
+function lesAns(j){const L=S.les,c=LESSONS[L.t][L.i];if(j===c.q.ok){L.ans[L.i]=1;S.lmsg={html:`<b class="okt">${pick(RIGHT)}</b> ${c.q.why}`,kind:'ok',mood:'wow'}}else{(L.wx[L.i]=L.wx[L.i]||[]).push(j);S.lmsg={html:'Ikke helt – det er helt greit! Les forklaringen en gang til, og prøv igjen.',kind:'bad',mood:'think'}}const y=window.scrollY;$('#app').innerHTML=VIEWS.lesson();window.scrollTo(0,y)}
+function lesNav(d){const L=S.les,c=LESSONS[L.t][L.i];if(d>0&&c&&c.q&&!L.ans[L.i]){S.lmsg={html:'Svar på spørsmålet nederst først 🙂 Det hjelper deg å huske.',kind:'warn',mood:'think'};$('#app').innerHTML=VIEWS.lesson();return}S.lmsg=null;L.i=Math.max(0,L.i+d);go('lesson')}
+function finishLesson(){const p=P(),t=S.les.t;p.learned=p.learned||{};if(!p.learned[t]){p.learned[t]=1;p.xp+=50}logT('l:'+t);save();startRound('topic',t)}
 VIEWS.badges=()=>{const p=P();return `<div class="top"><button class="xbtn" onclick="go('home')" aria-label="Tilbake">←</button><h1>Medaljer</h1></div>
 <div class="card"><h2>Ranger</h2>${RANKS.map(r=>`<div class="row" style="padding:5px 0;${p.xp>=r[0]?'':'opacity:.4'}"><span style="font-size:24px">${r[2]}</span><b>${r[1]}</b><span class="sp"></span><span class="mut">${r[0]} XP</span></div>`).join('')}</div>
 <div class="badges">${BADGES.map(b=>`<div class="bdg ${p.badges.includes(b[0])?'':'off'}"><div class="ic">${b[1]}</div><b>${b[2]}</b><small>${b[3]}</small></div>`).join('')}</div><div style="height:16px"></div>`};
