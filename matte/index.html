@@ -63,8 +63,8 @@ sup{font-size:65%}
 .bub.ok{background:var(--ok2);color:#14532d}.bub.warn{background:var(--warn2);color:#6b3d05}.bub.bad{background:var(--bad2);color:#7f1d1d}
 .bub .fr>span:first-child{border-bottom-width:1.5px}
 .okt{color:var(--ok)}
-.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(6px + env(safe-area-inset-bottom));z-index:3}
-.pad button{height:54px;border-radius:14px;background:#fff;font-size:24px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pad button{height:48px;border-radius:14px;background:#fff;font-size:24px;font-weight:800;box-shadow:0 3px 0 var(--line)}
 .pad button:active{transform:translateY(2px);box-shadow:none}
 .pad .okb{background:#16a34a;color:#fff;box-shadow:0 3px 0 #0f7a37;grid-column:span 2}
 .pad .hb{background:#fff7d6}
@@ -113,6 +113,23 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:30}
 .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .xbtn{width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:0 2px 0 var(--line);font-size:18px;font-weight:800}
 .hintrow{display:flex;justify-content:flex-end;margin-top:4px}
+.dock{position:sticky;bottom:0;background:var(--bg);padding:4px 0 calc(6px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 -8px 12px -8px rgba(30,24,70,.12)}
+.dock .guide{margin:2px 0 6px}
+.dock .row{margin-bottom:6px}
+.helpers{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:7px}
+.helpers button{height:44px;border-radius:13px;background:#fff;font-weight:800;font-size:15px;box-shadow:0 3px 0 var(--line)}
+.helpers .hbtn{background:#fff7d6;box-shadow:0 3px 0 #f3dd8a}
+.helpers button:active{transform:translateY(2px);box-shadow:none}
+.pad .zero{grid-column:span 2}
+.plan{background:#f0fdf4;border:2px dashed #86efac;border-radius:12px;padding:8px 11px;margin-top:10px;font-size:14.5px;line-height:1.45;color:#14532d}
+.ln.cur{background:#f6f3ff;border-radius:12px;padding:2px 10px;margin-left:-10px;margin-right:-10px;box-shadow:inset 4px 0 0 var(--pri)}
+.gc.hc{background:#fff4c2}
+.demoban{background:#fff7d6;border-radius:14px;padding:9px 12px;font-weight:800;font-size:14px;margin-bottom:10px;color:#6b3d05}
+.democard{outline:3px dashed #f3c94b;outline-offset:-3px}
+.spk{float:right;margin:-4px -6px 2px 6px;font-size:16px;width:32px;height:32px;border-radius:10px;background:#f2efff}
+.rule h2{font-size:17px}.rule{font-size:15.5px;line-height:1.55}
+table.gt{border-collapse:collapse;width:100%;font-size:13px;font-weight:700;text-align:center}table.gt td{border:1px solid var(--line);padding:4px 0}table.gt tr:first-child td,table.gt td:first-child{background:var(--pri2);color:var(--priD)}
+.opt.glow,.chip.glow{border-color:#eab308}
 </style>
 </head>
 <body>
@@ -135,6 +152,7 @@ function fmt(x){x=rnd(x);const neg=x<0;x=Math.abs(x);let s=(x>0&&x<1e-6)?x.toFix
 function parse(v){if(typeof v==='number')return v;const s=String(v).replace(/\s| /g,'').replace(/−/g,'-').replace(',','.');if(s===''||s==='-'||s==='.')return NaN;return Number(s)}
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const PN=['enerne','tierne','hundrerne','tusenerne'];
+const tbl=(d,lim)=>[1,2,3,4,5,6,7,8,9].map(i=>i*d<=lim?`<b>${i*d}</b>`:`<span style="opacity:.45">${i*d}</span>`).join(', ');
 
 /* ---------- Pi-loten (veilederen) ---------- */
 function pilot(size,mood){size=size||56;mood=mood||'happy';
@@ -210,7 +228,7 @@ G.opp_div=()=>{let d,q,n,steps;for(;;){d=R(3,9);q=R(12,Math.floor(999/d));n=d*q;
  const cells=[];ds.forEach((x,i)=>cells.push({r:0,c:i+1,t:String(x)}));cells.push({r:0,c:Ln+1,t:`: ${d} =`,wide:1});
  steps.forEach((st,k)=>{const end=st.end,prodS=String(st.prod),remS=st.rem?String(st.rem):'',r1=1+2*k,r2=2+2*k;
   const first=k===0&&st.start>0?`${ds.slice(0,st.start).join('')} er mindre enn ${d}, så vi tar med neste siffer: ${st.cur}. `:'';
-  const qs=SL(t,st.qd,[first+`Hvor mange ganger går ${d} i ${st.cur}?`,`${d} · ${st.qd} = ${d*st.qd} og ${d} · ${st.qd+1} = ${d*(st.qd+1)}. Hvilken er ikke større enn ${st.cur}?`],{one:1,w:v=>v>st.qd?`${d} · ${v} = ${d*v}. Det er mer enn ${st.cur} – prøv ett mindre.`:`${d} · ${v} = ${d*v}. Da blir resten ${st.cur-d*v}, men resten må være mindre enn ${d}.`});
+  const qs=SL(t,st.qd,[first+`Hvor mange ganger går ${d} i ${st.cur}?`,`Se på ${d}-gangen: ${tbl(d,st.cur)}. Finn det største tallet som ikke er større enn ${st.cur}. Hvor mange ganger ${d} er det?`],{one:1,w:v=>v>st.qd?`${d} · ${v} = ${d*v}. Det er mer enn ${st.cur} – prøv ett mindre.`:`${d} · ${v} = ${d*v}. Da blir resten ${st.cur-d*v}, men resten må være mindre enn ${d}.`});
   cells.push({r:0,c:Ln+2+k,s:qs.s});
   cells.push({r:r1,c:end+1-prodS.length,t:'−'});
   prodS.split('').forEach((ch,j)=>{const s=SL(t,+ch,[`Gang: ${st.qd} · ${d} = ?`+(prodS.length>1?(j===0?' Skriv det første sifferet her.':' Skriv det siste sifferet her.'):''),`${st.qd} · ${d} = ${st.prod}.`],{one:1});cells.push({r:r1,c:end+2-prodS.length+j,s:s.s,ul:1})});
@@ -457,6 +475,79 @@ G.prob_rabatt=()=>{let P_,p,M,r,ny;do{P_=pick([600,800,1000,1200,1500]);p=pick([
 
 function makeTask(topic,sub){for(let k=0;k<30;k++){try{const t=G[topic+'_'+sub]();if(t)return t}catch(e){console.error(e)}}}
 
+/* ---------- hjelpelæreren: planer og huskeregler ---------- */
+const PLANS={
+ opp_sub:'Regn kolonne for kolonne fra høyre: enerne, så tierne, så hundrerne. Er det øverste sifferet for lite, låner du 10 fra naboen til venstre.',
+ opp_mul:'Gang fra høyre. Skriv enerne i svaret, og sett tieren i mente over neste kolonne. Husk å legge til menten!',
+ opp_div:'Fire steg som gjentas: <b>Del – Gang – Trekk fra – Flytt ned</b>. Fortsett til alle sifrene er brukt.',
+ neg_calc:'Pluss og minus: tenk tallinje. Gange og dele: regn ut tallene, og finn fortegnet til slutt.',
+ neg_ord1:'Negative tall kommer først. Blant dem er det tallet som er lengst unna null, minst. Så kommer de positive.',
+ neg_ord2:'Gjør alle tallene om til desimaltall. Da er de lette å sammenligne.',
+ brok_fork:'Finn det største tallet som går opp i både teller og nevner. Del begge på det.',
+ brok_pm:'1) Finn fellesnevner. 2) Utvid brøkene. 3) Regn med tellerne. 4) Forkort hvis du kan.',
+ brok_mul:'Teller · teller og nevner · nevner. Forkort til slutt.',
+ brok_div:'Snu den andre brøken og gang. Forkort til slutt.',
+ brok_del:'Fellesnevner → hvor mye får de andre til sammen → resten → hvor mye er én del i kroner → gang.',
+ brok_av:'Finn først én del ved å dele på nevneren. Gang så med telleren.',
+ pro_av:'Finn 10 % (del på 10) eller 1 % (del på 100). Bygg deg opp til prosenten du skal ha.',
+ pro_hvor:'Skriv som brøk (delen over det hele). Gjør den om til hundredeler. Hundredeler = prosent.',
+ pro_tekst:'Prosent av: tallet · desimaltallet. Hvor mange prosent: delen : det hele · 100.',
+ prim_fakt:'Del på det minste primtallet som går opp (2, 3, 5, 7 …). Skriv svaret under, og fortsett til du kommer til 1.',
+ prim_birger:'Sjekk om ALLE tallene på siste linje er primtall. Gjør det så riktig med trappa.',
+ over_handle:'Rund av hver pris til hele hundre. Legg sammen, og trekk fra det hun har.',
+ over_gange:'Rund av til nærmeste tier. Gang uten nullene, og legg på nullene til slutt.',
+ std_stor:'Sett kommaet etter første siffer. Tell hvor mange plasser kommaet flyttet seg – det er eksponenten.',
+ std_mill:'Finn hvilken 10-potens ordet betyr (million = 10<sup>6</sup>). Sørg for at tallet foran er mellom 1 og 10.',
+ std_liten:'Flytt kommaet til høyre til ett siffer står foran. Tell plassene – eksponenten blir negativ.',
+ std_tilbake:'Positiv eksponent: flytt kommaet mot høyre. Negativ: mot venstre. Fyll på med nuller.',
+ std_gange:'Gang tallene foran. Legg sammen eksponentene. Sjekk at tallet foran er mellom 1 og 10.',
+ rek_enkel:'Gange og dele først. Pluss og minus til slutt, fra venstre mot høyre.',
+ rek_brok:'Regn ut telleren for seg og nevneren for seg (parenteser → potenser → gange → pluss/minus). Del til slutt.',
+ rek_parentes:'Regn først uten parenteser. Prøv så hvert alternativ: det som står i parentes, regnes først.',
+ prob_kommune:'Gjør alle brøkene om til samme nevner. Finn hvor stor del som er igjen. Finn én del, og gang opp.',
+ prob_drops:'Finn alle tall som går opp. Hvert tall gir én løsning (antall · pris). Tenk så: hva er realistisk?',
+ prob_rabatt:'Rabatt = pris · prosent som desimaltall. Ny pris = pris − rabatt. Til slutt: penger − ny pris.'};
+const ex=s=>`<div class="pre" style="font-size:16px">${s}</div>`;
+const RULES={
+ opp:[['Minus med lån','Regn fra høyre. Er sifferet øverst mindre enn det under, låner du 1 fra kolonnen til venstre. Da blir sifferet 10 større, og naboen blir 1 mindre.'+ex('  417     7 − 1 = 6\n−  61     1 − 6 går ikke → 11 − 6 = 5\n─────     4 er blitt 3 → 3 − 0 = 3\n  356')],
+  ['Gange med mente','Gang fra høyre. Skriv enerne, og sett tieren i mente (lite tall over neste kolonne). Legg menten til etter at du har ganget neste siffer.'+ex('   ³\n   15     6 · 5 = 30 → skriv 0, 3 i mente\n ·  6     6 · 1 = 6, + 3 = 9\n ────\n   90')],
+  ['Divisjon: Del – Gang – Trekk fra – Flytt ned','Gjenta de fire stegene til alle sifrene er brukt.'+ex('636 : 4 = 159\n4          6 : 4 = 1,  1 · 4 = 4\n─          6 − 4 = 2,  flytt ned 3\n23         23 : 4 = 5, 5 · 4 = 20\n20         23 − 20 = 3, flytt ned 6\n──\n 36        36 : 4 = 9, 9 · 4 = 36\n 36\n ──\n  0')]],
+ neg:[['Tallinja','Pluss = gå opp (mot høyre). Minus = gå ned (mot venstre).<br>6 − 10: start på 6, gå 10 ned → <b>−4</b><br>−6 − 12: start på −6, gå 12 ned → <b>−18</b><br>−8 + 3: start på −8, gå 3 opp → <b>−5</b>'],
+  ['Fortegn ved gange og dele','<b>Like fortegn gir pluss. Ulike fortegn gir minus.</b><br>(+) · (+) = + &nbsp;&nbsp; (−) · (−) = +<br>(+) · (−) = − &nbsp;&nbsp; (−) · (+) = −<br>Eksempel: (−6) · (−9) = 54 og (−6) · 8 = −48'],
+  ['To minus etter hverandre','5 − (−3) = 5 + 3 = 8. Å trekke fra et negativt tall er det samme som å legge til.'],
+  ['Ordne tall','Negative tall er alltid minst. −5 er mindre enn −0,05 fordi −5 er lenger fra null.<br>Brøk og prosent: gjør om til desimaltall først. 6,4 % = 0,064 og '+fr(4,6)+' ≈ 0,67.']],
+ brok:[['Forkorte','Del teller og nevner på det samme tallet. Bruk det største tallet som går opp i begge.<br>'+fr(14,21)+' → del på 7 → '+fr(2,3)],
+  ['Pluss og minus','Nevnerne må være like (fellesnevner). Gang teller og nevner med det samme tallet. Så regner du bare med tellerne – nevneren blir den samme.<br>'+fr(3,4)+' − '+fr(1,12)+' = '+fr(9,12)+' − '+fr(1,12)+' = '+fr(8,12)+' = '+fr(2,3)],
+  ['Gange','Teller · teller og nevner · nevner.<br>'+fr(3,8)+' · '+fr(4,5)+' = '+fr(12,40)+' = '+fr(3,10)],
+  ['Dele','Snu den andre brøken og gang.<br>'+fr(3,4)+' : '+fr(9,10)+' = '+fr(3,4)+' · '+fr(10,9)+' = '+fr(30,36)+' = '+fr(5,6)],
+  ['Brøk av et tall',fr(3,8)+' av 400: først '+fr(1,8)+' = 400 : 8 = 50. Så '+fr(3,8)+' = 3 · 50 = 150.']],
+ pro:[['Prosent = hundredeler','25 % = '+fr(25,100)+' = 0,25. Fra prosent til desimaltall: del på 100 (flytt kommaet to plasser til venstre).'],
+  ['Prosent av et tall – i hodet','10 % = del på 10. &nbsp;5 % = halvparten av 10 %. &nbsp;1 % = del på 100.<br>35 % av 200: 10 % = 20 → 30 % = 60 → 5 % = 10 → <b>70</b>'],
+  ['Prosent av et tall – med kalkulator','tallet · desimaltallet.<br>25 % av 800 = 800 · 0,25 = <b>200</b>'],
+  ['Hvor mange prosent?','delen : det hele · 100.<br>17 av 20: 17 : 20 = 0,85 → <b>85 %</b><br>Uten kalkulator: '+fr(12,25)+' = '+fr(48,100)+' = <b>48 %</b>']],
+ prim:[['Hva er et primtall?','Et tall som bare kan deles på 1 og seg selv.<br><b>2, 3, 5, 7, 11, 13, 17, 19, 23, 29 …</b><br>1 er IKKE et primtall. 6, 9, 10, 12 er heller ikke primtall.'],
+  ['Sjekk raskt','2 går opp hvis tallet er et partall.<br>3 går opp hvis tverrsummen er i 3-gangen (123 → 1 + 2 + 3 = 6).<br>5 går opp hvis tallet slutter på 0 eller 5.'],
+  ['Trappa','Del på det minste primtallet som går opp. Skriv svaret under. Fortsett til du kommer til 1.'+ex('120 | 2\n 60 | 2\n 30 | 2\n 15 | 3\n  5 | 5\n  1')+'120 = 2 · 2 · 2 · 3 · 5 = 2<sup>3</sup> · 3 · 5']],
+ over:[['Overslag','Rund av til «runde» tall som er lette å regne med, og bruk ≈ (omtrent lik).<br>799 ≈ 800 &nbsp; 199 ≈ 200 &nbsp; 499 ≈ 500'],
+  ['Gange med overslag','49 · 21 ≈ 50 · 20. Gang 5 · 2 = 10 og legg på to nuller → <b>1000</b>'],
+  ['Les oppgaven nøye','Ta bare med det oppgaven spør om. Står det et belte i prislista, men hun skal ikke kjøpe det – hopp over det!']],
+ std:[['Standardform','<b>a · 10<sup>n</sup></b> der a er mellom 1 og 10 (nøyaktig ett siffer foran kommaet).'],
+  ['Store tall','45 000 = 4,5 · 10<sup>4</sup>. Kommaet flyttes 4 plasser til venstre → positiv eksponent.'],
+  ['Små tall','0,00048 = 4,8 · 10<sup>−4</sup>. Kommaet flyttes 4 plasser til høyre → negativ eksponent.'],
+  ['Tilbake til vanlig tall','Positiv eksponent: flytt kommaet mot høyre og fyll på med nuller. 4,5 · 10<sup>4</sup> = 45 000<br>Negativ eksponent: flytt mot venstre. 2 · 10<sup>−3</sup> = 0,002'],
+  ['Gange i standardform','Gang tallene foran, og legg sammen eksponentene.<br>4 · 10<sup>2</sup> · 2 · 10<sup>7</sup> = 8 · 10<sup>9</sup><br>Blir tallet foran 10 eller mer: 20 · 10<sup>8</sup> = 2 · 10<sup>9</sup>'],
+  ['Ord for store tall','tusen = 10<sup>3</sup> &nbsp; million = 10<sup>6</sup> &nbsp; milliard = 10<sup>9</sup>']],
+ rek:[['Rekkefølgen','1. <b>Pa</b>renteser<br>2. <b>Po</b>tenser<br>3. <b>Ga</b>nge og dele (fra venstre)<br>4. <b>Pl</b>uss og minus (fra venstre)<br>Huskeregel: <b>«Pa-Po-Ga-Pl»</b>'],
+  ['Eksempel','150 − 3 · 20 + 15 : 3<br>= 150 − 60 + 5 <span class="mut">(gange og dele først)</span><br>= <b>95</b>'],
+  ['Potenser','5<sup>2</sup> = 5 · 5 = 25 (ikke 5 · 2!)<br>2<sup>3</sup> = 2 · 2 · 2 = 8'],
+  ['Brøkstrek','Regn ut telleren for seg og nevneren for seg. Del til slutt. Brøkstreken virker som en parentes rundt teller og nevner.']],
+ prob:[['Problemløsning i 5 steg','1. Hva vet jeg?<br>2. Hva skal jeg finne?<br>3. Lag en plan – tegn gjerne!<br>4. Regn ut og <b>skriv regnestykkene</b>.<br>5. Er svaret rimelig?'],
+  ['Deler av en helhet','Det hele = '+fr(16,16)+'. Det som er igjen = '+fr(16,16)+' minus delene du kjenner. Finn hvor mye '+fr(1,16)+' er, og gang opp.'],
+  ['Finn alle løsninger','Gå systematisk: prøv 1, 2, 3 … og skriv opp alle par som passer. Da glemmer du ingen.'],
+  ['Rabatt','Rabatt = pris · prosent som desimaltall. Ny pris = pris − rabatt.']]};
+const TABLE_TOPICS=['opp','brok','prim','over','rek','neg'];
+function gangetabell(){let h='<tr><td>·</td>'+[1,2,3,4,5,6,7,8,9,10].map(i=>`<td>${i}</td>`).join('')+'</tr>';for(let r=1;r<=10;r++)h+=`<tr><td>${r}</td>`+[1,2,3,4,5,6,7,8,9,10].map(c=>`<td>${r*c}</td>`).join('')+'</tr>';return `<div class="card"><h2>🔢 Gangetabellen</h2><table class="gt">${h}</table></div>`}
+
 /* ---------- øvingsheftet ---------- */
 const pre=s=>`<div class="pre">${s}</div>`;
 const HEFT=[
@@ -519,7 +610,7 @@ const starsOf=m=>m>=85?3:m>=65?2:m>=35?1:0;
 const starHTML=n=>`<span class="stars">${[0,1,2].map(i=>i<n?'<b>★</b>':'★').join('')}</span>`;
 const RIGHT=['Riktig!','Sånn!','Stødig flyging!','Rett i blinken!','Yes!','Nydelig!','Helt riktig!'];
 const FAST=['Lynrask!','Wow, det gikk fort!','Turbo!'];
-const WRONG=['Ikke helt. Prøv igjen!','Nesten – sjekk en gang til.','Hmm, se på det på nytt.'];
+const WRONG=['Ikke helt – men feil er sånn hjernen lærer! Prøv igjen.','Nesten! Se på det en gang til.','Hmm, ikke riktig ennå. Prøv igjen – eller trykk «💡 Hint».'];
 const GO=['Din tur!','Kjør på!','Neste steg – du klarer det!'];
 
 /* ---------- lagring ---------- */
@@ -537,7 +628,7 @@ function daysLeft(){const t=new Date();t.setHours(0,0,0,0);return Math.round((FA
 
 /* ---------- tilstand og spillmotor ---------- */
 let S={view:'home'};
-function lvl(){if(S.round&&S.round.mode==='exam')return 3;const m=P().m[S.task.topic]||0;return m<35?0:m<70?1:2}
+function lvl(){if(S.round&&S.round.mode==='exam')return 3;const m=P().m[S.task.topic]||0;return m<45?0:m<75?1:2}
 const hv=(h,t)=>typeof h==='function'?h(t):h;
 function disp(step,t){if(step.dyn)return String(step.dyn(t));return step.show!=null?step.show:fmt(step.a)}
 function isOk(step,v,t){const x=parse(v);if(isNaN(x))return false;if(step.ok)return step.ok(x,t);const tol=step.tol!=null?step.tol:Math.max(1e-9,Math.abs(step.a)*1e-9);return Math.abs(x-step.a)<=tol}
@@ -547,15 +638,18 @@ function startRound(mode,topic){const p=P();let list=[];
  if(mode==='trap'){if(!p.ff.length){go('home');return}list=shuffle(p.ff).slice(0,5).map(x=>({t:x.t,s:x.s}))}
  if(mode==='exam'){list=shuffle(TOPICS.map(T=>({t:T.id,s:pick(SUBS[T.id].filter(x=>x[1]<=2)).at(0)})))}
  S.round={mode,topic,list,i:0,gained:0,stars:0,steps:0,right:0,mStart:Object.assign({},p.m),results:[]};S.streak=0;loadTask()}
-function loadTask(){const {t,s}=S.round.list[S.round.i];const task=makeTask(t,s);S.task=task;S.cur=0;S.finished=false;S.glow=false;
- S.st=task.steps.map(()=>({v:'',done:0,wrong:0,hint:0,hb:0,helped:0,miss:0,t0:0,placed:[],sel:[],wx:[]}));enterStep('');go('task')}
+const freshSt=task=>task.steps.map(()=>({v:'',done:0,wrong:0,hint:0,hb:0,helped:0,miss:0,t0:0,placed:[],sel:[],wx:[],show:0}));
+function loadTask(){const {t,s}=S.round.list[S.round.i];const task=makeTask(t,s);S.task=task;S.cur=0;S.finished=false;S.glow=false;S.demo=null;
+ S.st=freshSt(task);enterStep('');const p=P(),k=t+'_'+s;p.seen=p.seen||{};
+ if(S.round.mode!=='exam'&&!p.seen[k]&&lvl()<2){p.seen[k]=1;save();return startDemo(false,true)}
+ go('task')}
 function nextTask(){S.round.i++;if(S.round.i>=S.round.list.length)return endRound();loadTask()}
 function enterStep(prefix){const step=S.task.steps[S.cur],st=S.st[S.cur],L=lvl();st.t0=Date.now();S.glow=false;let instr='';
- if(L===0){instr=hv(step.h[0],S.task);st.hint=1}else if(L===1)instr=pick(GO)+' <span class="mut">Trykk 💡 hvis du vil ha hjelp.</span>';
- if(step.k==='choice'||step.k==='order'||step.k==='multi'){if(L===2)instr='';}
+ if(L===0){instr=`💡 <b>Slik gjør du</b> <span class="mut">(tips 1 av ${step.h.length+1})</span>:<br>`+hv(step.h[0],S.task);st.hint=1}
+ else if(L===1)instr=pick(GO)+' <span class="mut">Trykk «💡 Hint» hvis du vil ha hjelp.</span>';
  const parts=[prefix,instr].filter(Boolean);
  S.msg={html:parts.join('<br>')||(L===3?'Prøvemodus: ingen hint. Gjør ditt beste!':pick(GO)),kind:'',mood:'happy'}}
-function key(k){if(S.finished||S.view!=='task')return;const step=S.task.steps[S.cur],st=S.st[S.cur];if(!step||step.k!=='slot')return;
+function key(k){if(S.finished||S.view!=='task'||S.demo)return;const step=S.task.steps[S.cur],st=S.st[S.cur];if(!step||step.k!=='slot')return;
  if(k==='del')st.v=st.v.slice(0,-1);
  else if(k==='ok'){if(!st.v||st.v==='-'){S.msg={html:'Skriv et svar først 🙂',kind:'',mood:'happy'};return renderTask()}return check(st.v)}
  else if(k==='-'){st.v=st.v.startsWith('-')?st.v.slice(1):'-'+st.v}
@@ -573,22 +667,52 @@ function sortedIdx(step){return step.items.map((x,i)=>i).sort((a,b)=>step.items[
 function award(n){P().xp+=n;S.round.gained+=n;const f=document.createElement('div');f.className='float';f.textContent='+'+n;document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
 function right(){const step=S.task.steps[S.cur],st=S.st[S.cur],L=lvl();st.done=1;markDone();
  if(L===3)return advance('<b class="okt">✓</b>');
+ if(st.show){award(30);return advance('<b class="okt">Sånn! Nå har du sett hvordan det gjøres.</b> Neste gang klarer du det selv 💪')}
  const el=Date.now()-st.t0,thr=step.k==='slot'?(step.one?7000:15000):(step.k==='choice'?15000:25000);
  const clean=!st.wrong&&!st.hb;let pts=st.wrong?70:100,msg=pick(RIGHT);
  if(clean&&el<thr){pts+=50;P().st.lyn++;msg=pick(FAST)+' ⚡ +50'}
+ else if(st.wrong||st.hb)msg=pick(['Der satt den! Godt at du ga deg ikke.','Riktig! Ser du hvordan hintet hjalp?','Yes! Du fant ut av det.']);
  S.streak=(S.streak||0)+1;if(S.streak>P().st.best)P().st.best=S.streak;if(S.streak%5===0){pts+=100;msg+=` 🔥 ${S.streak} på rad! +100`}
  if(step.ex)msg+=`<br>${step.ex}`;
  award(pts);advance(`<b class="okt">${msg}</b>`)}
+function showMsg(step){const last=hv(step.h[step.h.length-1],S.task);
+ if(step.k==='slot')return `💡 <b>Tips ${step.h.length+1} av ${step.h.length+1} – svaret:</b> ${last}<br>Svaret er <b>${disp(step,S.task)}</b>. Skriv det inn, så går vi videre.`;
+ if(step.k==='choice')return '💡 <b>Svaret:</b> Det riktige alternativet lyser gult. Les det – og trykk på det.';
+ if(step.k==='order')return '💡 <b>Svaret:</b> Tallet som skal komme nå, lyser gult. Trykk på det.';
+ return '💡 <b>Svaret:</b> Jeg har markert alle de riktige. Se på dem, og trykk «Sjekk».'}
+function showAns(typ){const step=S.task.steps[S.cur],st=S.st[S.cur];st.show=1;st.helped=1;st.hint=step.h.length;
+ if(step.k==='multi')st.sel=step.items.map((x,i)=>x.ok?i:-1).filter(i=>i>=0);
+ S.glow=false;S.msg={html:(typ?typ+'<br>':'')+showMsg(step),kind:'warn',mood:'think'};renderTask()}
 function wrongCommon(typ){const step=S.task.steps[S.cur],st=S.st[S.cur],L=lvl();st.wrong++;S.streak=0;S.shake=S.cur;
  if(L===3){reveal(step,st);st.miss=1;st.done=1;markDone();return advance(`<span style="color:var(--bad);font-weight:800">Fasit:</span> ${step.k==='slot'?disp(step,S.task):'se markert svar'}`)}
+ if(step.k==='slot')st.v='';
+ if(st.show){S.msg={html:showMsg(step),kind:'warn',mood:'think'};return renderTask()}
  const need=[1,2,3][L];
- if(st.wrong>=need){const nh=nextHint(st,step);if(nh===null)return fill(typ);S.msg={html:(typ?typ+'<br>':'')+'💡 '+nh,kind:'warn',mood:'think'}}
- else S.msg={html:typ||pick(WRONG),kind:'bad',mood:'think'};
- if(step.k==='slot')st.v='';renderTask()}
-function nextHint(st,step){if(st.hint>=step.h.length)return null;return hv(step.h[st.hint++],S.task)}
-function hintBtn(){if(S.finished)return;const step=S.task.steps[S.cur],st=S.st[S.cur];st.hb++;const nh=nextHint(st,step);if(nh===null)return fill(null);S.glow=false;S.msg={html:'💡 '+nh,kind:'warn',mood:'think'};renderTask()}
-function fill(typ){const step=S.task.steps[S.cur],st=S.st[S.cur];st.done=1;st.helped=1;reveal(step,st);markDone();award(30);
- advance(`${typ?typ+'<br>':''}Her fikk du hjelp: svaret er <b>${step.k==='slot'?disp(step,S.task):'markert'}</b>. Se på det – en lignende oppgave kommer i Feilfella 🪤.`)}
+ if(st.wrong>=need){const nh=nextHint(st,step);if(nh===null)return showAns(typ);S.msg={html:(typ?typ+'<br>':'')+nh,kind:'warn',mood:'think'}}
+ else S.msg={html:(typ||pick(WRONG)),kind:'bad',mood:'think'};
+ renderTask()}
+function nextHint(st,step){if(st.hint>=step.h.length)return null;const h=hv(step.h[st.hint],S.task);st.hint++;return `💡 <b>Tips ${st.hint} av ${step.h.length+1}:</b> ${h}`}
+function hintBtn(){if(S.finished||S.demo)return;const step=S.task.steps[S.cur],st=S.st[S.cur];st.hb++;S.glow=false;
+ if(st.show){S.msg={html:showMsg(step),kind:'warn',mood:'think'};return renderTask()}
+ const nh=nextHint(st,step);if(nh===null)return showAns(null);S.msg={html:nh+(st.hint<=step.h.length?' <span class="mut">Trykk 💡 igjen for mer hjelp.</span>':''),kind:'warn',mood:'think'};renderTask()}
+/* «Jeg gjør – vi gjør – du gjør»: Pi-loten viser et eksempel steg for steg */
+function startDemo(review,auto){clearTimeout(S.hes);
+ S.demo={saved:{task:S.task,st:S.st,cur:S.cur,finished:S.finished,msg:S.msg},auto:!!auto,review:!!review};
+ const t=review?S.task:makeTask(S.task.topic,S.task.sub);if(review)t.fxv={};
+ S.task=t;S.st=freshSt(t);S.cur=0;S.finished=false;demoShow();go('task')}
+function demoShow(){const step=S.task.steps[S.cur],st=S.st[S.cur];reveal(step,st);st.done=1;markDone();
+ const n=S.task.steps.length;let ex='';
+ if(step.k==='slot'){const hs=step.h.map(h=>hv(h,S.task));ex=`${hs[0]}${hs[1]?`<br><span class="mut">${hs[1]}</span>`:''}<br>✍️ Jeg skriver <b>${disp(step,S.task)}</b>.`}
+ else if(step.k==='choice')ex=`${hv(step.h[0],S.task)}<br>✅ Riktig svar: <b>${step.opts.find(o=>o.ok).t}</b>${step.ex?'<br>'+step.ex:''}`;
+ else if(step.k==='order')ex=`${hv(step.h[0],S.task)}<br>✅ Fra minst til størst: ${st.placed.map(j=>step.items[j].h).join(' &lt; ')}`;
+ else ex=`${hv(step.h[0],S.task)}<br>✅ Disse går opp: ${st.sel.map(j=>step.items[j].t).join(', ')}`;
+ const intro=S.cur===0&&S.demo.auto?'<b>Dette er nytt!</b> Først viser jeg deg hvordan man gjør det. Trykk «Neste steg» og følg med.<br><br>':'';
+ S.msg={html:`${intro}<b>Steg ${S.cur+1} av ${n}:</b> ${ex}`,kind:'',mood:'happy'}}
+function demoNext(){if(S.cur<S.task.steps.length-1){S.cur++;demoShow();renderTask()}
+ else{S.demo.end=true;S.msg={html:S.demo.review?'Sånn ble hele løsningen. 👍':`${S.task.sol?`<b>${S.task.sol}</b><br>`:''}Sånn gjør vi det! <b>Nå er det din tur</b> – med andre tall. Jeg hjelper deg underveis. 💪`,kind:'ok',mood:'wow'};renderTask()}}
+function exitDemo(){const sv=S.demo.saved;Object.assign(S,{task:sv.task,st:sv.st,cur:sv.cur,finished:sv.finished,msg:sv.msg,glow:false,demo:null});if(!S.finished)S.st[S.cur].t0=Date.now();go('task')}
+function openRule(){clearTimeout(S.hes);go('rule')}
+function backToTask(){if(!S.finished&&!S.demo)S.st[S.cur].t0=Date.now();go('task')}
 function advance(prefix){const t=S.task;let n=S.cur+1;while(n<t.steps.length&&S.st[n].done)n++;if(n>=t.steps.length)return finishTask(prefix);S.cur=n;enterStep(prefix);renderTask()}
 function finishTask(prefix){const t=S.task,R_=S.round,p=P(),L=lvl();S.finished=true;
  let sc=0,clean=true,fight=false;S.st.forEach(st=>{const c=!st.wrong&&!st.hb&&!st.helped&&!st.miss;if(!c)clean=false;sc+=st.miss||st.helped?0:st.wrong?0.6:st.hb?0.7:1;if(st.wrong>=3&&!st.helped)fight=true});
@@ -610,7 +734,7 @@ function endRound(){const R_=S.round,p=P();p.st.rounds++;if(R_.mode!=='exam'&&R_
  if(R_.mode==='exam'){R_.pct=Math.round(R_.right/Math.max(1,R_.steps)*100);p.st.examBest=Math.max(p.st.examBest,R_.pct);logT('p')}else if(R_.mode==='trap')logT('f');else logT('t:'+R_.topic);
  const nb=BADGES.filter(b=>!p.badges.includes(b[0])&&b[4](p));nb.forEach(b=>p.badges.push(b[0]));R_.newBadges=nb;save();go('end');
  if(R_.stars>=3||(R_.pct||0)>=80||nb.length)confetti()}
-function choose(j){const step=S.task.steps[S.cur],st=S.st[S.cur];if(st.done||S.finished)return;if(step.opts[j].ok){st.pick=j;return right()}if(!st.wx.includes(j))st.wx.push(j);wrongCommon(step.w?step.w(j):null)}
+function choose(j){const step=S.task.steps[S.cur],st=S.st[S.cur];if(st.done||S.finished||S.demo)return;if(step.opts[j].ok){st.pick=j;return right()}if(!st.wx.includes(j))st.wx.push(j);wrongCommon(step.w?step.w(j):null)}
 function place(j){const step=S.task.steps[S.cur],st=S.st[S.cur];if(st.done||S.finished||st.placed.includes(j))return;const so=sortedIdx(step),need=so[st.placed.length];
  if(step.items[j].v===step.items[need].v){st.placed.push(j);if(st.placed.length===step.items.length)return right();return renderTask()}
  wrongCommon(step.w?step.w(step.items[j].v,step.items[need].v):null)}
@@ -626,10 +750,14 @@ const VIEWS={};
 function go(v,extra){clearTimeout(S.hes);Object.assign(S,{view:v},extra||{});$('#app').innerHTML=VIEWS[v]();window.scrollTo(0,0);if(v==='task')afterTask()}
 function renderTask(){clearTimeout(S.hes);$('#app').innerHTML=VIEWS.task();afterTask()}
 function afterTask(){const el=document.querySelector('.slot.on');if(S.shake!=null){document.querySelectorAll('.shk').forEach(e=>e.classList.add('shake'))}S.shake=null;armHes();
- if(el){const r=el.getBoundingClientRect(),padH=($('.pad')||{offsetHeight:0}).offsetHeight;if(r.bottom>window.innerHeight-padH-90||r.top<0)el.scrollIntoView({block:'center',behavior:'smooth'})}}
-function armHes(){clearTimeout(S.hes);if(S.view!=='task'||S.finished||S.glow||lvl()!==0)return;const st=S.st[S.cur];const rem=22000-(Date.now()-st.t0);
- S.hes=setTimeout(()=>{if(S.view!=='task'||S.finished)return;S.glow=true;S.msg={html:S.msg.html+'<br><b>Står du litt fast? Trykk på 💡 – det er helt lov!</b>',kind:S.msg.kind,mood:'think'};renderTask()},Math.max(rem,1500))}
-function guideHTML(m,size){return `<div class="guide">${pilot(size||54,m.mood)}<div class="bub ${m.kind||''}">${m.html}</div></div>`}
+ if(el){const r=el.getBoundingClientRect(),padH=($('.dock')||{offsetHeight:0}).offsetHeight;const lim=window.innerHeight-padH-14;if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'smooth'});else if(r.top<60)window.scrollBy({top:r.top-80,behavior:'smooth'})}}
+function armHes(){clearTimeout(S.hes);if(S.view!=='task'||S.finished||S.glow||S.demo||lvl()>1)return;const st=S.st[S.cur];const rem=(lvl()===0?12000:30000)-(Date.now()-st.t0);
+ S.hes=setTimeout(()=>{if(S.view!=='task'||S.finished)return;S.glow=true;S.msg={html:S.msg.html+'<br><b>Står du litt fast? Trykk på «💡 Hint» eller «👀 Eksempel» – det er helt lov!</b>',kind:S.msg.kind,mood:'think'};renderTask()},Math.max(rem,1500))}
+function guideHTML(m,size){return `<div class="guide">${pilot(size||54,m.mood)}<div class="bub ${m.kind||''}"><button class="spk" onclick="speak(this)" aria-label="Les opp">🔊</button>${m.html}</div></div>`}
+function speak(btn){try{const b=btn.closest('.guide').querySelector('.bub').cloneNode(true);b.querySelectorAll('.spk').forEach(e=>e.remove());
+ b.querySelectorAll('.fr').forEach(f=>{const c=f.children;f.replaceWith(` ${c[0].textContent} delt på ${c[1].textContent} `)});b.querySelectorAll('sup').forEach(x=>x.replaceWith(` opphøyd i ${x.textContent} `));
+ const tx=b.textContent.replace(/·/g,' ganger ').replace(/−/g,' minus ').replace(/ : /g,' delt på ').replace(/≈/g,' omtrent ').replace(/=/g,' er ').replace(/%/g,' prosent ').replace(/\?/g,' hva? ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'');
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(tx);u.lang='nb-NO';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^(nb|no|nn)/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 
 VIEWS.start=()=>{const names=Object.keys(DB.players);return `<div style="text-align:center;margin-top:18px">${pilot(130,'happy')}</div>
 <div class="card"><h1>Hei! Jeg er Pi-loten.</h1><p style="font-size:16px;line-height:1.5;margin:6px 0">Jeg er en matte-drone, og jeg skal hjelpe deg å øve til <b>fagdagen i matte fredag 4. desember</b>.</p>
@@ -667,7 +795,12 @@ VIEWS.help=()=>{const p=P();if(p){p.seenHelp=true;save()}return `<div class="top
 ${guideHTML({html:'Jeg er Pi-loten, veilederen din. Her er symbolene du møter:',mood:'happy'},60)}
 <div class="card leg">
 <div><span>✏️</span><span><b>Still opp og vis utregningen.</b> Du fyller inn ett tall om gangen, akkurat som på papiret. Ruten som lyser lilla, er den du skal fylle ut.</span></div>
-<div><span>💡</span><span><b>Hint.</b> Trykk når du står fast. Første hint er en huskeregel, neste er mer konkret.</span></div>
+<div><span>💡</span><span><b>Hint.</b> Trykk når du står fast. Hintene blir mer og mer konkrete – det siste viser svaret, og så skriver du det inn selv.</span></div>
+<div><span>👀</span><span><b>Eksempel.</b> Pi-loten løser en lik oppgave med andre tall, steg for steg, mens du ser på. Første gang du møter en ny oppgavetype, viser han det automatisk.</span></div>
+<div><span>📖</span><span><b>Regel.</b> Huskeregler for temaet med eksempler – og gangetabellen.</span></div>
+<div><span>🧭</span><span><b>Plan.</b> Den grønne boksen sier hvordan du skal løse oppgaven.</span></div>
+<div><span>🔊</span><span><b>Les opp.</b> Trykk på høyttaleren i snakkeboblen, så leser Pi-loten opp.</span></div>
+<div><span>🔎</span><span><b>Se løsningen forklart.</b> Etter hver oppgave kan du gå gjennom hele løsningen.</span></div>
 <div><span>⚡</span><span><b>Lynbonus.</b> Ingen klokke – men svarer du raskt og riktig, får du +50.</span></div>
 <div><span>⭐</span><span><b>Uten hjelp.</b> Løser du en hel oppgave uten hint og feil, får du en stjerne og +150.</span></div>
 <div><span>🔥</span><span><b>På rad.</b> Hver gang du har 5 riktige på rad: +100.</span></div>
@@ -685,6 +818,10 @@ VIEWS.plan=()=>{const p=P(),d=today();return `<div class="top"><button class="xb
 ${guideHTML({html:'Ca. 20 minutter om dagen holder. Ta oppdragene i rekkefølge – og husk Feilfella!',mood:'happy'},50)}
 ${PLAN.map(pl=>`<div class="card" style="${pl.d===d?'outline:3px solid var(--pri)':''}"><div class="row"><b>${pl.l}</b>${pl.d===d?'<span class="sp"></span><span class="pill" style="background:var(--pri2)">I dag</span>':''}</div>${pl.it.map(it=>{const g=itemGo(it);return `<button class="mission" ${g?`onclick="${g}"`:''}>${itemLabel(it)}<span class="ck">${it[0]==='x'?'':itemDone(it,p.log[pl.d])?'✅':'○'}</span></button>`}).join('')}</div>`).join('')}`};
 
+VIEWS.rule=()=>{const T=TT(S.task.topic);return `<div class="top"><button class="xbtn" onclick="backToTask()" aria-label="Tilbake">←</button><h1>📖 ${T.ico} ${T.name}</h1></div>
+${guideHTML({html:'Her er huskereglene for temaet. Les dem – og gå tilbake til oppgaven når du er klar.',mood:'happy'},48)}
+${(RULES[T.id]||[]).map(c=>`<div class="card rule"><h2>${c[0]}</h2><div>${c[1]}</div></div>`).join('')}${TABLE_TOPICS.includes(T.id)?gangetabell():''}
+<button class="btn" onclick="backToTask()">Tilbake til oppgaven ✏️</button><div style="height:16px"></div>`};
 VIEWS.badges=()=>{const p=P();return `<div class="top"><button class="xbtn" onclick="go('home')" aria-label="Tilbake">←</button><h1>Medaljer</h1></div>
 <div class="card"><h2>Ranger</h2>${RANKS.map(r=>`<div class="row" style="padding:5px 0;${p.xp>=r[0]?'':'opacity:.4'}"><span style="font-size:24px">${r[2]}</span><b>${r[1]}</b><span class="sp"></span><span class="mut">${r[0]} XP</span></div>`).join('')}</div>
 <div class="badges">${BADGES.map(b=>`<div class="bdg ${p.badges.includes(b[0])?'':'off'}"><div class="ic">${b[1]}</div><b>${b[2]}</b><small>${b[3]}</small></div>`).join('')}</div><div style="height:16px"></div>`};
@@ -711,32 +848,39 @@ function rateHeft(r){const p=P(),h=HEFT.find(x=>x.id===S.hid);const first=p.heft
 
 function partHTML(p){if(typeof p==='string')return p;if(p.s!=null)return slotHTML(p.s);if(p.o!=null)return widgetHTML(p.o);if(p.f)return `<span class="fr"><span>${partHTML(p.f[0])}</span><span>${partHTML(p.f[1])}</span></span>`;if(p.p)return `${partHTML(p.p[0])}<sup>${partHTML(p.p[1])}</sup>`;return ''}
 function firstStep(parts){let m=null;const f=p=>{if(!p||typeof p==='string')return;if(p.s!=null)m=m==null?p.s:Math.min(m,p.s);if(p.o!=null)m=m==null?p.o:Math.min(m,p.o);if(p.f)p.f.forEach(f);if(p.p)p.p.forEach(f)};parts.forEach(f);return m}
-function slotHTML(i){const st=S.st[i],step=S.task.steps[i];const cls=st.miss?'miss':st.helped?'help':st.done?'ok':(i===S.cur&&!S.finished?'on':'');
+function slotHTML(i){const st=S.st[i],step=S.task.steps[i];const cls=S.demo&&i===S.cur?'on':st.miss?'miss':(st.helped&&st.done)?'help':st.done?'ok':(i===S.cur&&!S.finished?'on':'');
  const txt=(st.done||i===S.cur)?String(st.v).replace(/-/g,'−'):'';const w=step.one?'':`min-width:${Math.max(42,Math.min(7,String(disp(step,S.task)).length)*13+18)}px`;
  return `<span class="slot ${cls} ${S.shake===i?'shk':''}" style="${w}">${txt}</span>`}
-function gridHTML(){const g=S.task.grid;return `<div class="grid" style="grid-template-columns:${g.cols}">${g.cells.map(c=>`<div class="gc ${c.ul?'ul':''} ${c.sm?'sm':''} ${c.wide?'wide':''} ${c.vb?'vb':''} ${c.rt?'rt':''}" style="grid-row:${c.r+1};grid-column:${c.c+1}">${c.s!=null?slotHTML(c.s):(S.task.fxv[c.key]!=null?S.task.fxv[c.key]:c.t)}</div>`).join('')}</div>`}
-function widgetHTML(i){const step=S.task.steps[i],st=S.st[i],cur=i===S.cur&&!S.finished&&!st.done;
- if(step.k==='choice'){return `<div style="font-size:16px;font-weight:700;line-height:1.45;margin-bottom:4px">${step.q}</div>${step.opts.map((o,j)=>{const c=st.pick===j?'right':st.wx.includes(j)?'wx':'';return `<button class="opt ${c} ${S.shake===i&&st.wx[st.wx.length-1]===j?'shk':''}" ${cur?`onclick="choose(${j})"`:''}>${st.pick===j?'✅ ':''}${o.t}</button>`}).join('')}`}
- if(step.k==='order'){return `<div class="drop ${S.shake===i?'shk':''}">${st.placed.length?st.placed.map((j,k)=>`${k?'<span class="lt">&lt;</span>':''}<span class="chip okc">${step.items[j].h}</span>`).join(''):'<span class="mut" style="padding:0 10px;font-size:14px">Minst først …</span>'}</div>
-  ${st.done?'':`<div>${step.items.map((x,j)=>`<button class="chip ${st.placed.includes(j)?'used':''}" ${cur?`onclick="place(${j})"`:''}>${x.h}</button>`).join('')}</div>${cur&&st.placed.length?'<button class="btn2" style="font-size:13px;padding:6px 10px" onclick="unplace()">↶ Angre</button>':''}`}`}
+function gridHTML(){const t=S.task,g=t.grid;const act=g.cells.find(c=>c.s===S.cur);let hl=()=>false;
+ if(act&&!(S.finished&&!S.demo)){if(t.topic==='opp'&&t.sub!=='div')hl=c=>c.c===act.c&&c.r<3;else if(g.cells.some(c=>c.vb))hl=c=>c.r===act.r;}
+ return `<div class="grid" style="grid-template-columns:${g.cols}">${g.cells.map(c=>`<div class="gc ${c.ul?'ul':''} ${c.sm?'sm':''} ${c.wide?'wide':''} ${c.vb?'vb':''} ${c.rt?'rt':''} ${hl(c)&&!c.vb?'hc':''}" style="grid-row:${c.r+1};grid-column:${c.c+1}">${c.s!=null?slotHTML(c.s):(t.fxv[c.key]!=null?t.fxv[c.key]:c.t)}</div>`).join('')}</div>`}
+function widgetHTML(i){const step=S.task.steps[i],st=S.st[i],cur=i===S.cur&&!S.finished&&!st.done&&!S.demo;
+ if(step.k==='choice'){return `<div style="font-size:16px;font-weight:700;line-height:1.45;margin-bottom:4px">${step.q}</div>${step.opts.map((o,j)=>{const c=st.pick===j?'right':st.wx.includes(j)?'wx':(cur&&st.show&&o.ok?'glow':'');return `<button class="opt ${c} ${S.shake===i&&st.wx[st.wx.length-1]===j?'shk':''}" ${cur?`onclick="choose(${j})"`:''}>${st.pick===j?'✅ ':''}${o.t}</button>`}).join('')}`}
+ if(step.k==='order'){const need=sortedIdx(step)[st.placed.length];return `<div class="drop ${S.shake===i?'shk':''}">${st.placed.length?st.placed.map((j,k)=>`${k?'<span class="lt">&lt;</span>':''}<span class="chip okc">${step.items[j].h}</span>`).join(''):'<span class="mut" style="padding:0 10px;font-size:14px">Minst først …</span>'}</div>
+  ${st.done?'':`<div>${step.items.map((x,j)=>`<button class="chip ${st.placed.includes(j)?'used':''} ${cur&&st.show&&j===need?'glow':''}" ${cur?`onclick="place(${j})"`:''}>${x.h}</button>`).join('')}</div>${cur&&st.placed.length?'<button class="btn2" style="font-size:13px;padding:6px 10px" onclick="unplace()">↶ Angre</button>':''}`}`}
  if(step.k==='multi'){return `<div style="font-size:16px;font-weight:700;margin-bottom:4px">${step.q}</div><div class="${S.shake===i?'shk':''}">${step.items.map((x,j)=>`<button class="chip ${st.sel.includes(j)?(st.done?'okc':'sel'):''}" style="min-width:58px;font-size:16px" ${cur?`onclick="toggle(${j})"`:''}>${x.t}</button>`).join('')}</div>${cur?'<button class="btn g" style="margin-top:8px" onclick="checkMulti()">Sjekk ✓</button>':''}`}
  return ''}
-function workHTML(){const t=S.task;let h='',gd=false;
+function hasStep(parts,i){let f=false;const g=p=>{if(!p||typeof p==='string')return;if(p.s===i||p.o===i)f=true;if(p.f)p.f.forEach(g);if(p.p)p.p.forEach(g)};parts.forEach(g);return f}
+function workHTML(){const t=S.task;let h='',gd=false;const live=!S.finished||S.demo;
  for(const ln of t.lines){if(ln.grid){if(ln.at==null||S.cur>=ln.at||S.finished){h+=`<div class="ln">${ln.cap?`<span class="cap">${ln.cap}</span>`:''}</div>`+gridHTML()}gd=true;continue}
-  const f=firstStep(ln.parts);if(f!=null&&f>S.cur&&!S.finished)continue;
-  h+=`<div class="ln">${ln.cap?`<span class="cap">${ln.cap}</span>`:''}${ln.parts.map(partHTML).join('')}</div>`}
+  const f=firstStep(ln.parts);if(f!=null&&f>S.cur&&live)continue;
+  const on=live&&hasStep(ln.parts,S.cur)&&!t.grid;
+  h+=`<div class="ln ${on?'cur':''}">${ln.cap?`<span class="cap">${ln.cap}</span>`:''}${ln.parts.map(partHTML).join('')}</div>`}
  if(t.grid&&!gd)h=gridHTML()+h;return h}
-VIEWS.task=()=>{const t=S.task,R_=S.round,T=TT(t.topic),step=t.steps[S.cur],L=lvl();
- const title=R_.mode==='exam'?'🎯 Prøvemodus':R_.mode==='trap'?'🪤 Feilfella':`${T.ico} ${T.name}`;
+VIEWS.task=()=>{const t=S.task,R_=S.round,T=TT(t.topic),step=t.steps[S.cur],L=lvl(),D=S.demo;
+ const title=D?'👀 Eksempel':R_.mode==='exam'?'🎯 Prøvemodus':R_.mode==='trap'?'🪤 Feilfella':`${T.ico} ${T.name}`;
  const dots=R_.list.map((_,i)=>`<i class="${i<R_.i?(R_.results[i]==='s'?'s':'d'):i===R_.i?'c':''}"></i>`).join('');
- const showPad=!S.finished&&step.k==='slot';const hintAllowed=L<3;
- return `<div class="top"><button class="xbtn" onclick="quit()" aria-label="Avslutt">✕</button><b style="font-size:15px">${title}</b><span class="sp"></span><div class="dots">${dots}</div><span class="pill">✨ ${P().xp}</span></div>
-<div class="card"><div class="mut" style="font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px">${R_.mode!=='topic'?T.ico+' ':''}${t.title}</div><div class="pr">${t.prompt}</div>${t.calc?'<span class="tag calc">🧮 Kalkulator lov – men skriv regnestykket</span>':'<span class="tag nc">✏️ Uten kalkulator</span>'}
+ const n=t.steps.length,plan=PLANS[t.topic+'_'+t.sub];
+ const showPad=!D&&!S.finished&&step.k==='slot';
+ const helpers=!D&&!S.finished&&L<3?`<div class="helpers"><button onclick="openRule()">📖 Regel</button><button onclick="startDemo(false)">👀 Eksempel</button><button class="hbtn ${S.glow?'glow':''}" onclick="hintBtn()">💡 Hint</button></div>`:'';
+ const demoBar=D?(D.end?`<button class="btn g" onclick="exitDemo()">${D.review?'Tilbake ↩':'Nå prøver jeg selv ✏️'}</button>`:`<div class="row"><button class="btn2" onclick="exitDemo()">${D.review?'Lukk':'Hopp over'}</button><button class="btn" style="flex:1" onclick="demoNext()">Neste steg ▶</button></div>`):'';
+ const finBar=S.finished&&!D?`<div class="row"><button class="btn2" onclick="startDemo(true)">🔎 Se løsningen forklart</button><button class="btn g" id="nextb" style="flex:1" onclick="nextTask()">${R_.i<R_.list.length-1?'Neste ➜':'Resultat 🏁'}</button></div>`:'';
+ return `<div class="top"><button class="xbtn" onclick="${D?'exitDemo()':'quit()'}" aria-label="${D?'Lukk eksempel':'Avslutt'}">✕</button><b style="font-size:15px">${title}</b><span class="sp"></span>${D?'':`<div class="dots">${dots}</div><span class="pill">✨ ${P().xp}</span>`}</div>
+${D?'<div class="demoban">👀 Pi-loten løser et eksempel med andre tall. Følg med på hvert steg!</div>':''}
+<div class="card ${D?'democard':''}"><div class="row mut" style="font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px"><span>${R_.mode!=='topic'&&!D?T.ico+' ':''}${t.title}</span><span class="sp"></span><span>Steg ${Math.min(S.cur+1,n)} av ${n}</span></div><div class="pr">${t.prompt}</div>${t.calc?'<span class="tag calc">🧮 Kalkulator lov – men skriv regnestykket</span>':'<span class="tag nc">✏️ Uten kalkulator</span>'}
+${plan&&(L<2||D)&&L<3?`<div class="plan">🧭 <b>Plan:</b> ${plan}</div>`:''}
 ${t.viz?t.viz(t):''}${workHTML()}</div>
-${guideHTML(S.msg)}
-${!S.finished&&step.k!=='slot'&&hintAllowed?`<div class="hintrow"><button class="btn2 ${S.glow?'glow':''}" onclick="hintBtn()">💡 Hint</button></div>`:''}
-${S.finished?`<button class="btn g" id="nextb" style="margin-top:8px" onclick="nextTask()">${R_.i<R_.list.length-1?'Neste oppgave ➜':'Se resultatet 🏁'}</button><div style="height:20px"></div>`:''}
-${showPad?`<div class="pad">${['7','8','9','del','4','5','6','-','1','2','3',','].map(padBtn).join('')}${hintAllowed?`<button class="hb ${S.glow?'glow':''}" onclick="hintBtn()" aria-label="Hint">💡</button>`:'<button disabled style="opacity:.3">💡</button>'}${padBtn('0')}<button class="okb" onclick="key('ok')" aria-label="Sjekk">✓</button></div>`:''}`};
+<div class="dock">${guideHTML(S.msg)}${demoBar}${finBar}${helpers}${showPad?`<div class="pad">${['7','8','9','del','4','5','6','-','1','2','3',','].map(padBtn).join('')}<button class="zero" onclick="key('0')">0</button><button class="okb" onclick="key('ok')" aria-label="Sjekk">✓ Sjekk</button></div>`:''}</div>`};
 const padBtn=k=>k==='del'?`<button class="op" onclick="key('del')" aria-label="Slett">⌫</button>`:k==='-'?`<button class="op" onclick="key('-')" aria-label="Minus">−</button>`:k===','?`<button class="op" onclick="key(',')" aria-label="Komma">,</button>`:`<button onclick="key('${k}')">${k}</button>`;
 
 VIEWS.end=()=>{const R_=S.round,p=P(),T=R_.topic?TT(R_.topic):null;let head,body='';
