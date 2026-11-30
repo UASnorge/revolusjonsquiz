@@ -899,7 +899,8 @@ const INTRO=[
 VIEWS.intro=()=>{const i=S.ii||0,c=INTRO[i],n=INTRO.length;
  return `<div style="text-align:center;margin:14px 0 4px">${pilot(i===0?120:80,i===n-1?'wow':'happy')}</div><div class="dots" style="justify-content:center;margin-bottom:10px">${INTRO.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
 <div class="card lesson"><h2>${c.t}</h2><div class="lbody">${c.b}</div><button class="spk" style="float:none;margin-top:8px" onclick="speakEl(this.parentNode)" aria-label="Les opp">🔊</button></div>
-<div class="row">${i>0?'<button class="btn2" onclick="S.ii--;go(\'intro\')">← Tilbake</button>':''}<button class="btn" style="flex:1" onclick="${i<n-1?"S.ii++;go('intro')":'endIntro()'}">${i<n-1?'Neste ▶':'Til temakartet 🗺️'}</button></div><div style="height:14px"></div>`};
+<div class="row">${i>0?'<button class="btn2" onclick="introNav(-1)">← Tilbake</button>':''}<button class="btn" style="flex:1" onclick="${i<n-1?'introNav(1)':'endIntro()'}">${i<n-1?'Neste ▶':'Til temakartet 🗺️'}</button></div><div style="height:14px"></div>`};
+function introNav(d){S.ii=Math.max(0,Math.min(INTRO.length-1,(S.ii||0)+d));go('intro')}
 function endIntro(){const p=P();p.seenIntro=true;p.seenHelp=true;save();S.ii=0;go('home')}
 function speakEl(el){try{const b=el.cloneNode(true);b.querySelectorAll('button,.spk').forEach(e=>e.remove());b.querySelectorAll('.fr').forEach(f=>{const c=f.children;f.replaceWith(` ${c[0].textContent} delt på ${c[1].textContent} `)});b.querySelectorAll('sup').forEach(x=>x.replaceWith(` opphøyd i ${x.textContent} `));
  const tx=b.textContent.replace(/·/g,' ganger ').replace(/−/g,' minus ').replace(/ : /g,' delt på ').replace(/≈/g,' omtrent ').replace(/=/g,' er ').replace(/%/g,' prosent ').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'');
