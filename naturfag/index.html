@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Naturfag Beast">
+<meta name="theme-color" content="#0b0820">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Naturfag Beast Mode – øving til prøven</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0b0820;--card:#17123a;--card2:#211a50;--ink:#fff;--mut:#b6addf;--pri:#ff3d7f;--priD:#b8195a;--y:#ffd23f;--g:#2ee59d;--gD:#159a63;--b:#3fa9ff;--bad:#ff5c5c;--line:#2d2566}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100vh;padding:12px 14px 30px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:none}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;border:2px solid var(--line)}
+.btn{display:block;width:100%;background:var(--pri);color:#fff;border-radius:18px;padding:15px 18px;font-weight:900;font-size:18px;box-shadow:0 5px 0 var(--priD);text-align:center;margin-bottom:12px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--priD)}
+.btn.g{background:var(--g);color:#06281a;box-shadow:0 5px 0 var(--gD)}
+.btn.y{background:var(--y);color:#3a2a00;box-shadow:0 5px 0 #b38a00}
+.btn.b{background:var(--b);box-shadow:0 5px 0 #1d6db3}
+.btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--mut);font-size:15px;padding:11px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800}
+.pill{background:var(--card2);border-radius:99px;padding:6px 12px;font-size:14px}
+h1{font-size:34px;line-height:1.02;margin:6px 0 6px;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,#ff3d7f,#ffd23f,#2ee59d,#3fa9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:22px;margin:4px 0 10px}
+.mut{color:var(--mut)}
+.hero{text-align:center;padding:10px 0 4px}
+.mascot{font-size:78px;line-height:1;display:inline-block;animation:flex 1.4s ease-in-out infinite}
+@keyframes flex{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
+.joke{background:var(--card2);border-radius:16px;padding:12px 14px;font-weight:700;min-height:66px;display:flex;align-items:center;justify-content:center;text-align:center;margin:12px 0}
+.meter{height:16px;background:#0f0b29;border-radius:99px;overflow:hidden;border:2px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ff3d7f,#ffd23f);border-radius:99px;transition:width .6s}
+.lvl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.lvl .ic{font-size:34px;width:44px;text-align:center}
+.lvl b{font-size:17px;display:block}
+.lvl small{color:var(--mut)}
+.lvl.lock{opacity:.45}
+.stars{margin-left:auto;font-size:15px;white-space:nowrap}
+.q{font-size:21px;font-weight:800;line-height:1.3;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:14px;font-size:17px;font-weight:700;margin-bottom:10px;line-height:1.3}
+.opt.ok{background:#0f4d35;border-color:var(--g)}
+.opt.no{background:#5a1c2a;border-color:var(--bad)}
+.fb{border-radius:16px;padding:12px 14px;margin:4px 0 12px;font-weight:600;line-height:1.4}
+.fb.ok{background:#0f3d2c}.fb.no{background:#4a1823}
+.fb b{font-size:18px;display:block;margin-bottom:2px}
+.prog{display:flex;gap:4px;margin-bottom:10px}
+.prog i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.prog i.ok{background:var(--g)}.prog i.no{background:var(--bad)}.prog i.now{background:var(--y)}
+.streak{font-size:15px;color:var(--y);font-weight:900}
+.big{font-size:56px;text-align:center;margin:8px 0}
+.flash{text-align:center;padding:26px 18px;min-height:230px;display:flex;flex-direction:column;justify-content:center}
+.flash .e{font-size:64px;margin-bottom:8px}
+.flash .t{font-size:22px;font-weight:900;margin-bottom:8px}
+.flash .d{font-size:18px;line-height:1.4;color:#e8e3ff}
+.dots{display:flex;gap:5px;justify-content:center;margin:6px 0 14px}
+.dots i{width:8px;height:8px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--y)}
+.row{display:flex;gap:10px}.row .btn{margin-bottom:0}
+.kw{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px;font-size:16px;font-weight:700;margin-bottom:8px}
+.kw .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--mut);flex:none;display:flex;align-items:center;justify-content:center}
+.kw.on{border-color:var(--g)}.kw.on .bx{background:var(--g);border-color:var(--g);color:#06281a}
+input{font:inherit;width:100%;padding:14px;border-radius:14px;border:2px solid var(--line);background:#0f0b29;color:#fff;font-size:18px;margin-bottom:12px}
+.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tip{font-size:14px;color:var(--mut);text-align:center;margin-top:4px}
+</style>
+</head>
+<body>
+<canvas id="fw"></canvas>
+<div id="app"></div>
+<script>
+/* ===== INNHOLD ===== */
+const LEVELS=[
+ {id:1,ic:"🔬",name:"Oppvarming",sub:"Kap 1: Forsker-skills og lab"},
+ {id:2,ic:"⚛️",name:"Stoff-smash",sub:"Kap 2: Stoffer og reaksjoner"},
+ {id:3,ic:"⚡",name:"Energi-boost",sub:"Kap 3: Energi og partikler"},
+ {id:4,ic:"🧪",name:"Lab-beast",sub:"Forsøkene fra boka"},
+ {id:5,ic:"🎆",name:"BOSS-runde",sub:"Alt blandet – vis hva du kan"}
+];
+// [nivå, spørsmål, [riktig, feil, feil], forklaring]
+const Q=[
+[1,"Hva er en hypotese?",["En begrunnet gjetning på hvordan noe henger sammen","Et bevist faktum som aldri kan endres","En tegning av forsøket"],"Hypotese = gjetning med begrunnelse. Den skal testes!"],
+[1,"Hva betyr det å observere?",["Å få informasjon gjennom sansene","Å skrive en konklusjon","Å gjette svaret på forhånd"],"Se, høre, lukte, kjenne – eller bruke måleinstrumenter."],
+[1,"Hva betyr det å dokumentere?",["Å skrive ned (eller filme) observasjoner så andre kan se dem","Å huske resultatet i hodet","Å gjøre forsøket på nytt"],"Dokumentasjon gjør at andre kan sjekke det du fant."],
+[1,"Hva er en modell?",["En forenkling som kan forklare eller forutsi noe","En kopi som er helt lik virkeligheten","Et forsøk med kjemikalier"],"Modeller er forenklinger. De viser noe riktig – og noe feil."],
+[1,"Hva er en simulering?",["En modell som etterligner virkelige situasjoner","En gjetning før forsøket","En tabell med resultater"],"F.eks. flysimulator eller ballong som viser universet."],
+[1,"Hvilket fagområde handler om hvordan stoffer er bygd opp og reagerer?",["Kjemi","Geofag","Biologi"],"Kjemi = stoffer og reaksjoner."],
+[1,"Hva handler geofag om?",["Jordklodens historie og hvordan jorda fungerer","Planter og dyr","Maskiner og redskaper"],"Geo = jord. Vulkaner, fjell, vær."],
+[1,"Hva handler fysikk om?",["Lover som gjelder overalt i universet","Hvordan dyr er bygd opp","Hvordan stoffer reagerer"],"Fysikk: krefter, energi, bevegelse – overalt i universet."],
+[1,"Hva handler biologi om?",["Planter, dyr og hvordan alt levende påvirker hverandre","Jordas historie","Elektrisk strøm"],"Bio = liv."],
+[1,"Hva er teknologi?",["Redskaper, metoder og maskiner som løser problemer","Bare datamaskiner","Et fagområde om stjerner"],"Alt fra en hammer til en sparkesykkel er teknologi 🛴"],
+[1,"Hva betyr det å jobbe tverrfaglig?",["Folk fra ulike fagområder samarbeider","Man jobber alene","Man bytter fag hver time"],"Store problemer (som klima) trenger mange fag."],
+[1,"Forskjellen på teori og hypotese?",["En teori er testet mange ganger og har mye støtte","De betyr helt det samme","En hypotese er sikrere enn en teori"],"Hypotese = gjetning. Teori = godt testet forklaring."],
+[1,"«Marihøner får en prikk per år» – er det en vitenskapelig teori?",["Nei, det er en påstand som ikke er testet og som er feil","Ja, alle påstander er teorier","Ja, fordi mange tror det"],"En vitenskapelig teori må være testet og støttet. Prikkene sier ikke alderen."],
+[1,"Ballongen med prikker er en modell av …",["At universet utvider seg","Hvordan atomer ser ut","Hvordan vær lages"],"Prikkene = galakser. De glir fra hverandre når ballongen blåses opp."],
+[1,"Hvorfor bør du ikke klø deg i øyet med vernebriller på?",["Du kan få kjemikalier fra fingrene i øyet","Brillene blir skitne","Læreren blir sur"],"Fingrene kan ha kjemikalier på seg."],
+[1,"Du får kjemikalier i øyet. Hva gjør du?",["Skyller med mye vann lenge og sier fra","Gnir øyet godt","Venter og ser om det går over"],"Øyedusj eller vann i lang tid – og si fra til lærer."],
+[1,"Du brenner deg og huden blir rød. Hva gjør du?",["Kjøler med lunkent vann i ca. 20 minutter","Smører på smør","Ingenting"],"Kjøl lenge med lunkent vann."],
+[1,"Det begynner å brenne i klær eller hår. Hva gjør du?",["Kveler flammene med brannteppe eller nøddusj","Løper rundt","Blåser på flammene"],"Kvel flammene – ikke løp, det gir mer luft til brannen."],
+[1,"Gassbrenner: hva gjør du FØRST?",["Tenner fyrstikken før du åpner gassen","Åpner gassen helt","Skrur flammen helt opp"],"Fyrstikk først – ellers samler gassen seg opp."],
+[1,"Hvordan slukker du gassbrenneren?",["Skrur igjen gassen og sjekker at ventilen er stengt","Blåser på flammen","Heller vann på"],"Steng gassen – sjekk at den er helt stengt."],
+[1,"Hva må du gjøre med langt hår når du bruker åpen flamme?",["Sette det opp","Ingenting","Ha det foran ansiktet"],"Løst hår og løse klær kan ta fyr."],
+[1,"Farlige stoffer skal merkes med …",["Hvorfor de er farlige og hvordan de skal brukes","Prisen","Bare navnet"],"Faresymboler forteller hva som er farlig."],
+[1,"Hvilke hendelser førte til at mennesker lever på jorda?",["Big bang, solsystemet ble dannet, evolusjonen","Bare istiden","Oppfinnelsen av internett"],"Fra big bang til internett 🌌"],
+[1,"Hva er SI-systemet?",["Felles måleenheter som meter, kilogram og sekund","Et dataspill","Et periodesystem"],"Alle forskere i verden bruker samme enheter."],
+
+[2,"Hva er et grunnstoff?",["Et stoff med bare én type atomer","Et stoff med mange ulike atomer","En blanding av stoffer"],"F.eks. gull (Au), sølv (Ag), oksygen (O₂)."],
+[2,"Hva er en kjemisk forbindelse?",["Et stoff der atomer fra ulike grunnstoffer er satt sammen","En blanding som kan siles","Bare én type atomer"],"F.eks. vann H₂O = hydrogen + oksygen."],
+[2,"Hva er et molekyl?",["To eller flere atomer som sitter sammen på en bestemt måte","Et enkelt atom","En stoffblanding"],"H₂O er ett molekyl: 2 H + 1 O."],
+[2,"Hvilket av disse er et grunnstoff?",["Sølv","Metan","Bronse"],"Metan er en forbindelse, bronse er en blanding (legering)."],
+[2,"Hva er H₂O?",["En kjemisk forbindelse","Et grunnstoff","En stoffblanding"],"To ulike grunnstoffer: H og O."],
+[2,"Hva er O₂?",["Et grunnstoff","En kjemisk forbindelse","En blanding"],"Bare oksygenatomer – selv om det er to av dem."],
+[2,"Co og CO – hva er forskjellen?",["Co er grunnstoffet kobolt, CO er en forbindelse av C og O","Ingen forskjell","Begge er forbindelser"],"Stor bokstav = nytt grunnstoff. CO har to store bokstaver."],
+[2,"Hvor mange oksygenatomer er det i NaHCO₃ (natron)?",["3","1","4"],"Det lille tallet 3 hører til O."],
+[2,"Hva er saltvann?",["En stoffblanding","Et rent stoff","Et grunnstoff"],"Salt + vann = blanding."],
+[2,"Atomer er …",["Universets byggeklosser","Bare i levende ting","Det samme som celler"],"Alt rundt oss er bygd av atomer."],
+[2,"Hva er periodesystemet?",["En oversikt over alle grunnstoffene","En liste over forsøk","En tidslinje"],"Plassen i periodesystemet sier mye om egenskapene."],
+[2,"Smeltepunkt er temperaturen der et stoff går fra …",["Fast til flytende","Væske til gass","Gass til væske"],"Is smelter ved 0 °C."],
+[2,"Kokepunkt er temperaturen der et stoff går fra …",["Væske til gass","Fast til flytende","Gass til fast"],"Vann koker ved 100 °C."],
+[2,"Du løser salt i vann. Hva er løsemiddelet?",["Vannet","Saltet","Begge"],"Løsemiddel = det det er mest av."],
+[2,"Hva er tetthet?",["Hvor mye noe veier i forhold til hvor mye plass det tar","Hvor varmt noe er","Hvor hardt noe er"],"Tetthet = masse ÷ volum."],
+[2,"Hvordan regner du ut tetthet?",["Masse delt på volum","Volum delt på masse","Masse ganger volum"],"g/cm³ eller g/ml."],
+[2,"Hvilken metode skiller sand fra vann?",["Filtrering","Inndamping","Magnet"],"Filteret holder sanden igjen."],
+[2,"Hvordan får du saltet ut av saltvann?",["Inndamping – vannet fordamper","Filtrering","Med magnet"],"Saltet går gjennom filteret, men blir igjen når vannet fordamper."],
+[2,"Hvordan skiller du jernfilspon fra sand?",["Med magnet","Med filter","Ved å koke"],"Jern er magnetisk 🧲"],
+[2,"Hva er en kjemisk reaksjon?",["Når det dannes ett eller flere nye stoffer","Når noe smelter","Når noe blandes"],"Nye stoffer = kjemisk reaksjon."],
+[2,"Hva er IKKE et kjennetegn på kjemisk reaksjon?",["At is smelter","Gassbobler","Fargeforandring"],"Smelting er en faseovergang – samme stoff."],
+[2,"Vann koker. Er det en kjemisk reaksjon?",["Nei, det er en faseovergang","Ja, det bobler","Ja, det blir varmt"],"Damp er fortsatt vann (H₂O)."],
+[2,"Et lys brenner. Er det en kjemisk reaksjon?",["Ja – lys, varme og nye stoffer","Nei","Bare når det slukkes"],"Stearinet reagerer med oksygen."],
+[2,"Muffins hever seg i ovnen. Hvorfor?",["Hevemiddelet reagerer og lager gass (CO₂)","Luft fra ovnen går inn","Sukkeret smelter"],"Gassbobler = kjemisk reaksjon 🧁"],
+[2,"Fyrverkeri smeller og lyser. Hva er det?",["En kjemisk reaksjon med lys, lyd og varme","En faseovergang","Bare elektrisitet"],"Kjemisk energi blir lys, lyd og varme 🎆"],
+[2,"Stoffene som reagerer kalles …",["Reaktanter (utgangsstoffer)","Produkter","Løsemidler"],"Produkter er det som blir dannet."],
+[2,"Hydrogen + oksygen (knallgass) gir …",["Vann","Karbondioksid","Salt"],"2H₂ + O₂ → 2H₂O"],
+[2,"Hva gjør nedbrytere?",["Bryter ned døde dyr, planter og søppel","Lager plast","Lager oksygen"],"Mark, sopp, bakterier, biller."],
+[2,"Hvorfor brytes ikke plast ned i naturen?",["Stoffene er satt sammen på en annen måte enn i naturen","Plast er for tung","Plast er for varm"],"Nedbryterne klarer ikke å bryte ned plast."],
+[2,"Hvorfor flyter en jernbåt, mens en jernklump synker?",["Båten har mye luft – lavere tetthet enn vann totalt","Båtjern er lettere","Vannet dytter bare på båter"],"Samme jern, men fordelt på et stort volum med luft."],
+[2,"Hva har lavest tetthet?",["Isopor","Tre","Jern"],"Isopor < tre < vann < jern."],
+[2,"Hvorfor kan billige smykker med nikkel være et problem?",["Nikkel kan gi allergi og utslett","Nikkel er radioaktivt","Nikkel er dyrt"],"Nikkelallergi er vanlig."],
+
+[3,"Hva er energi?",["Det som kan få noe til å skje","Bare strøm","Bare varme"],"Energi får ting til å bevege seg, lyse, varme …"],
+[3,"Bevegelsesenergi har noe på grunn av …",["Farten","Temperaturen","Fargen"],"Raskere sparkesykkel = mer bevegelsesenergi 🛴"],
+[3,"Potensiell energi er …",["Lagret energi som kan frigjøres","Energi i lys","Energi som er brukt opp"],"F.eks. en stein på kanten av et stup."],
+[3,"Hvorfor har en stein på kanten av et stup potensiell energi?",["Den er høyt oppe og kan falle","Den er varm","Den er tung og blå"],"Høyde = lagret energi."],
+[3,"Kjemisk energi finnes i …",["Mat, bensin og krutt","Bare i batterier","Bare i lys"],"Pizza = kjemisk energi 🍕"],
+[3,"Varmeenergi har noe på grunn av …",["Temperaturen","Farten","Høyden"],"Varmere = partiklene beveger seg mer."],
+[3,"Elektrisk strøm er …",["Ladede partikler i bevegelse","Varm luft","Lys"],"Elektroner som strømmer i en ledning."],
+[3,"Loven om energibevaring sier at …",["Energi kan ikke oppstå eller forsvinne, bare endre form","Energi blir brukt opp","Energi lages i kraftverk"],"Den VIKTIGSTE loven i kapitlet!"],
+[3,"Hva er energitap?",["Energi som går over i en form vi ikke klarer å bruke","Energi som forsvinner helt","Energi som lagres"],"Ofte varme og lyd."],
+[3,"En rekke med energioverføringer kalles …",["En energikjede","En energilov","Et kretsløp"],"Sola → plante → mat → muskler → bevegelse."],
+[3,"Hva er den viktigste energikilden på jorda?",["Sola","Olje","Vind"],"Vind, vann, fossil og bioenergi kommer opprinnelig fra sola ☀️"],
+[3,"Energien i vannkraft kommer opprinnelig fra …",["Sola – den får vann til å fordampe og bli regn","Jordas indre","Månen"],"Sola driver vannets kretsløp."],
+[3,"En trekk-opp-bil stopper. Hvor ble energien av?",["Den ble til varme og lyd (friksjon)","Den forsvant","Den gikk tilbake i bilen"],"Energi forsvinner aldri – den skifter form."],
+[3,"Hva var den opprinnelige energikilden til trekk-opp-bilen?",["Sola (via maten barnet spiste)","Fjæren","Gulvet"],"Sola → mat → muskler → fjær → bevegelse."],
+[3,"Hvordan lagrer en demning energi?",["Vannet høyt oppe har potensiell energi","Vannet blir varmt","Vannet blir til strøm med en gang"],"Når vannet slippes ned, blir det bevegelse → strøm."],
+[3,"Hva blir den elektriske energien i en PC til slutt?",["Varme","Ingenting","Mer strøm"],"Lys, lyd og varme – alt ender som varme."],
+[3,"Partikkelmodellen sier at …",["Alt er bygd av partikler som beveger seg hele tiden","Partiklene står helt stille","Det er luft mellom partiklene"],"Og mellom partiklene er det INGENTING."],
+[3,"Hva er det mellom partiklene?",["Ingenting","Luft","Vann"],"Tomrom. Luft er jo også partikler!"],
+[3,"Hva skjer med partiklene når de får mer energi?",["De beveger seg mer","De står stille","De blir større"],"Varme = mer fart på partiklene."],
+[3,"I fast fase …",["Har partiklene fast plass og vibrerer litt","Glir partiklene rundt","Flyr partiklene fritt"],"Tiltrekning holder dem tett sammen."],
+[3,"I væskefase …",["Glir partiklene rundt hverandre","Har partiklene fast plass","Er det stor avstand"],"Derfor former væsker seg etter beholderen."],
+[3,"I gassfase …",["Er det stor avstand og partiklene beveger seg fritt","Står partiklene tett","Har partiklene fast plass"],"Derfor kan gass klemmes sammen."],
+[3,"Dusjspeilet blir dugget. Hva skjer?",["Vanndamp kondenserer","Vann smelter","Vann størkner"],"Gass → væske = kondenserer."],
+[3,"Vann blir til is. Det kalles at vannet …",["Størkner","Smelter","Fordamper"],"Væske → fast = størkner."],
+[3,"Vann blir til damp. Det kalles at vannet …",["Fordamper","Kondenserer","Smelter"],"Væske → gass = fordamper."],
+[3,"Hvorfor er lokket på kokende gryte så varmt?",["Damp kondenserer på lokket og gir fra seg energi","Lokket lager varme selv","Lokket er av plast"],"Damp avgir energi når den blir til vann igjen."],
+[3,"Hvordan kan vann fordampe uten å koke?",["Noen partikler i overflaten har nok energi til å slippe løs","Det kan det ikke","Sola suger det opp"],"Derfor tørker klesvasken 👕"],
+[3,"Hvorfor stiger væsken i et gammelt termometer når det blir varmt?",["Partiklene beveger seg mer og trenger mer plass","Væsken blir lettere","Glasset krymper"],"Varme → utvidelse."],
+[3,"Du tar en ballong ut i kulda. Hva skjer?",["Den krymper – partiklene beveger seg saktere","Den sprekker","Den blir større"],"Inne igjen: den vokser tilbake."],
+[3,"Hvorfor finnes det en laveste temperatur, men ingen høyeste?",["Partiklene kan ikke bevege seg mindre enn helt stille","Det blir for kaldt for termometre","Det gjør det ikke"],"Absolutt nullpunkt: −273 °C."],
+[3,"Hvorfor må en bro tåle både +30 og −20 grader?",["Materialer utvider seg i varme og trekker seg sammen i kulde","Broen blir tyngre","Det har ingenting å si"],"Derfor har broer skjøter som gir rom."],
+[3,"Du trener og blir varm. Hvorfor?",["Kjemisk energi fra mat blir bevegelse – og varme","Musklene lager ny energi","Du blir syk"],"Energitap som varme 💪🔥"],
+[3,"En buss går på biogass. Hvor kommer energien opprinnelig fra?",["Sola – via planter og matavfall","Bensinstasjonen","Motoren"],"Sola → planter → avfall → biogass → bevegelse."],
+[3,"Sparkesykkel ned en bakke: potensiell energi blir til …",["Bevegelsesenergi","Kjemisk energi","Lys"],"Og når du bremser blir det varme! 🛴"],
+
+[4,"Hvilken farge får du når jod påviser stivelse?",["Mørkeblå","Rød","Lilla"],"Jod setter seg i stivelse-spiralene → mørkeblå."],
+[4,"Hva påviser du med kobbersulfat + natriumhydroksid?",["Protein","Stivelse","Sukker"],"Turkisblå → blålilla/lilla = protein."],
+[4,"Hvorfor bruker man et kontrollrør (tomt rør)?",["For å se fargen når det IKKE skjer noen reaksjon","For å ha et ekstra rør","For å spare kjemikalier"],"Man sammenligner med kontrollen."],
+[4,"Hvilken matvare blir mørkeblå med jod?",["Potet","Skinke","Ost"],"Potet er full av stivelse."],
+[4,"Seig smågodt får konsistensen fra …",["Gelatin eller stivelse","Salt","Vann"],"Gelatin er et protein."],
+[4,"Hvorfor skiller tusjfargene seg i papirkromatografi?",["Noen fargestoffer løser seg bedre i vann og vandrer lenger","Papiret er magisk","Vannet blir farget"],"Én tusj kan ha flere fargestoffer."],
+[4,"Hvorfor tegner man streken med blyant, ikke tusj?",["Blyant løser seg ikke i vann","Blyant er billigere","Tusj er for tykk"],"Ellers ville streken også flyte."],
+[4,"Salt, sukker og potetmel: hvilket løser seg IKKE i vann?",["Potetmel","Salt","Sukker"],"Potetmel blir grumsete og legger seg i bunnen."],
+[4,"Salt og sukker løser seg begge. Hvordan skiller du dem?",["Sukker løser seg mye mer – fyll røret en tredjedel","Salt er tyngre","Det går ikke"],"Mye sukker løser seg, mye salt blir liggende."],
+[4,"Hvordan finner du massen av vannet i flaska?",["Massen av full flaske minus massen av tom flaske","Vei bare den tomme flaska","Gjette"],"Så deler du på 100 ml."],
+[4,"Hva har høyest tetthet – vann eller matolje?",["Vann","Matolje","Like"],"Olje (ca. 0,9 g/ml) flyter oppå vann (1,0 g/ml)."],
+[4,"En metallterning er 8 cm³ og veier 21,6 g. Hvilket metall?",["Aluminium (2,70)","Jern (7,87)","Gull (19,32)"],"21,6 ÷ 8 = 2,7 g/cm³."],
+[4,"Krimgåten: 4,66 g og 0,5 cm³. Tallium (11,85), kadmium (8,65) eller polonium (9,3)?",["Polonium","Kadmium","Tallium"],"4,66 ÷ 0,5 = 9,32 g/cm³ 🕵️"],
+[4,"Natron + syre gir …",["Gassbobler (karbondioksid)","Ingenting","Is"],"Derfor hever kaken seg."],
+[4,"Hvorfor bobler bakepulver bare med vann?",["Det inneholder både natron og syre","Det er varmt","Det er salt"],"Syren er allerede med i bakepulveret."],
+[4,"Flaske med ballong i varmt vann. Hva skjer?",["Ballongen blåses opp – partiklene får mer fart og tar mer plass","Ballongen suges inn","Ingenting"],"I kaldt vann suges den inn igjen."],
+[4,"Sprøyta: Hvorfor kan luft klemmes sammen, men nesten ikke vann?",["I gass er det stor avstand mellom partiklene","Vann er tyngre","Luft er varmere"],"I vann ligger partiklene allerede tett."],
+[4,"Is og vann varmes opp. Hvorfor står temperaturen stille på 0 °C en stund?",["Energien brukes til å smelte isen","Termometeret er ødelagt","Gassbrenneren er for svak"],"Faseovergang bruker energi. Samme ved koking (100 °C)."],
+[4,"Kula i hånden har hvilken energi?",["Potensiell energi","Bevegelsesenergi","Elektrisk energi"],"Den blir til bevegelse når du slipper."],
+[4,"Kula som ikke spretter – hvor blir energien av?",["Den blir til varme og lyd","Den forsvinner","Den går ned i bakken for alltid"],"Energibevaring igjen!"],
+[4,"Gjærforsøket: Hvorfor vokser ballongen?",["Gjæren spiser sukker og lager karbondioksid","Vannet koker","Lufta blir kald"],"Samme gass som hever brøddeig."],
+[4,"Hva er en variabel i gjærforsøket?",["Temperaturen på vannet","Fargen på ballongen","Navnet på flaska"],"Også mengde sukker og gjær."],
+[4,"Hvis du vil teste en variabel, bør du …",["Endre bare én ting om gangen","Endre alt samtidig","Ikke endre noe"],"Ellers vet du ikke hva som virket."],
+[4,"Hvorfor øker pulsen når du trener?",["Musklene trenger mer oksygen og energi","Hjertet blir sint","Blodet blir varmere"],"Hjertet pumper raskere 💪❤️"],
+[4,"Hva betyr lav hvilepuls?",["Ofte et godt trent hjerte","At du er syk","At du er sliten"],"Et sterkt hjerte pumper mer per slag."],
+[4,"Papirfly-forsøket: hva gjør dere FØR dere tester?",["Lager en hypotese","Skriver konklusjonen","Kåret vinneren"],"Hypotese først – så test."]
+];
+const ORAL=[
+{q:"Forklar forskjellen på en hypotese og en teori.",k:["Hypotese = begrunnet gjetning","Den skal testes","Teori = testet mange ganger, mye støtte","Eksempel (marihøne-myten er ikke en teori)"]},
+{q:"Hvordan jobber en forsker? Gå gjennom stegene.",k:["Spørsmål","Hypotese","Forsøk + observere","Dokumentere","Konklusjon"]},
+{q:"Hva er en modell, og hvorfor bruker vi dem?",k:["En forenkling av virkeligheten","Kan forklare eller forutsi","Viser noe riktig og noe feil","Eksempel: ballongen = universet"]},
+{q:"Hva må du passe på når du jobber med åpen flamme?",k:["Sett opp langt hår, ingen løse klær","Rydd pulten","Fyrstikk FØR gassen","Skru igjen gassen etterpå"]},
+{q:"Forklar grunnstoff, kjemisk forbindelse og molekyl.",k:["Grunnstoff = én type atomer (O₂, gull)","Forbindelse = ulike atomer satt sammen (H₂O)","Molekyl = atomer som sitter sammen på en bestemt måte"]},
+{q:"Hva er forskjellen på et rent stoff og en stoffblanding? Hvordan kan du skille en blanding?",k:["Rent stoff = samme partikler hele veien","Blanding = flere stoffer (saltvann)","Filtrering, inndamping, magnet"]},
+{q:"Hva er tetthet? Hvorfor flyter en jernbåt?",k:["Masse ÷ volum","Båten har mye luft inni","Totalt lavere tetthet enn vann"]},
+{q:"Hvordan vet du at det skjer en kjemisk reaksjon? Gi et eksempel.",k:["Nye stoffer dannes","Kjennetegn: varme, lys, farge, bobler, utfelling","Eksempel: fyrverkeri, lys som brenner, muffins"]},
+{q:"Er det en kjemisk reaksjon når vann koker? Forklar.",k:["Nei","Det er en faseovergang","Dampen er fortsatt vann (H₂O)"]},
+{q:"Forklar hvordan du påviser stivelse og protein.",k:["Jod → mørkeblå = stivelse","Kobbersulfat + NaOH → lilla = protein","Kontrollrør til sammenligning","Vernebriller!"]},
+{q:"Hva er energi? Nevn noen energiformer.",k:["Det som kan få noe til å skje","Bevegelse, potensiell, kjemisk","Varme, elektrisk, stråling"]},
+{q:"Forklar loven om energibevaring og energitap.",k:["Energi kan ikke oppstå eller forsvinne","Den skifter bare form","Energitap = form vi ikke kan bruke, ofte varme"]},
+{q:"Beskriv energikjeden fra sola til at du kjører sparkesykkel 🛴",k:["Sola → plantene (fotosyntese)","Mat = kjemisk energi","Musklene → bevegelsesenergi","Noe blir til varme (energitap)"]},
+{q:"Forklar partikkelmodellen for fast stoff, væske og gass.",k:["Fast: fast plass, vibrerer, tett","Væske: glir rundt hverandre","Gass: stor avstand, beveger seg fritt","Mer energi = mer bevegelse"]},
+{q:"Nevn de fire faseovergangene med eksempler.",k:["Smelter (is → vann)","Fordamper (vann → damp)","Kondenserer (damp → vann på speilet)","Størkner (vann → is)"]},
+{q:"Hvorfor blåses ballongen opp når flaska settes i varmt vann?",k:["Partiklene får mer energi","De beveger seg raskere og tar mer plass","I kaldt vann skjer det motsatte"]},
+{q:"Hvorfor står temperaturen stille på 0 °C mens isen smelter?",k:["Energien brukes til faseovergangen","Partiklene rives løs fra faste plasser","Samme skjer ved 100 °C når vann koker"]},
+{q:"Hvorfor kan du klemme sammen luft, men nesten ikke vann?",k:["Gass: stor avstand mellom partiklene","Væske: partiklene ligger tett","Partikkelmodellen forklarer det"]},
+{q:"Forklar gjærforsøket. Hva er variabler?",k:["Gjær spiser sukker → karbondioksid","Gassen blåser opp ballongen","Variabler: temperatur, mengde sukker/gjær","Endre én variabel om gangen"]},
+{q:"Hvorfor øker pulsen når du trener? 💪",k:["Musklene trenger mer oksygen og energi","Hjertet pumper raskere","Lav hvilepuls = godt trent hjerte"]}
+];
+const CARDS=[
+{e:"🔬",t:"Forsker-oppskriften",d:"Spørsmål → Hypotese → Forsøk → Observer → Dokumenter → Konklusjon"},
+{e:"🧠",t:"Hypotese vs teori",d:"Hypotese = begrunnet gjetning.\nTeori = testet MASSE ganger."},
+{e:"🎈",t:"Modell og simulering",d:"Modell = forenkling (ballong = universet).\nSimulering = modell som etterligner virkeligheten."},
+{e:"🔥",t:"Lab-sikkerhet",d:"Hår opp · vernebriller\nFyrstikk FØR gass · skru igjen gassen"},
+{e:"⚛️",t:"Grunnstoff vs forbindelse",d:"Grunnstoff = én type atomer (O₂, gull).\nForbindelse = ulike atomer (H₂O, CO₂)."},
+{e:"🥤",t:"Blandinger",d:"Saltvann = blanding.\nSkill med filter, inndamping eller magnet 🧲"},
+{e:"🏋️",t:"Tetthet",d:"Masse ÷ volum.\nJernbåt flyter fordi den har mye luft."},
+{e:"🎆",t:"Kjemisk reaksjon",d:"Det lages NYE stoffer.\nTegn: varme, lys, farge, bobler, utfelling."},
+{e:"🧪",t:"Påvisning",d:"Jod → mørkeblå = stivelse 🥔\nKobbersulfat + NaOH → lilla = protein 🥚"},
+{e:"⚡",t:"Energiloven",d:"Energi kan ikke forsvinne – bare skifte form.\nTap = ofte varme."},
+{e:"🍕",t:"Energikjede",d:"☀️ Sola → 🌾 plante → 🍕 mat → 💪 muskler → 🛴 fart + varme"},
+{e:"🧊",t:"Partikkelmodellen",d:"Fast = fast plass · Væske = glir · Gass = flyr fritt\nVarme = mer fart på partiklene"},
+{e:"💨",t:"Faseoverganger",d:"Smelter · Fordamper · Kondenserer · Størkner"}
+];
+const JOKES=["Pizza = kjemisk energi. Du = energikjede på bein 🍕💪","Fyrverkeri er bare kjemi som har gått på fest 🎆","Sparkesykkel ned bakken: potensiell → bevegelse. Bremse = varme! 🛴🔥","Hvorfor stoler du aldri på atomer? De finner på alt ⚛️😂","Biceps = muskler fulle av kjemisk energi fra matpakka 💪","Damp på badespeilet? Det kondenserer, bro 💨","Jod ser potet → blir mørkeblå av sjalusi 🥔💙","Energi kan ikke forsvinne. Lekser dessverre heller ikke 📚"];
+const RANKS=[[0,"Sparkesykkel-rookie 🛴"],[1500,"Pizza-forsker 🍕"],[4000,"Muskel-molekyl 💪"],[8000,"Fyrverkeri-professor 🎆"],[13000,"NATURFAG-BEAST 🦍"]];
+
+/* ===== LAGRING ===== */
+const KEY="naturfagBeast1";
+let S={name:"",score:0,lv:{},oral:{},cards:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)S=Object.assign(S,s)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ===== HJELPERE ===== */
+const $=s=>document.querySelector(s), app=$("#app");
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/\n/g,"<br>");
+function rank(){let r=RANKS[0];for(const x of RANKS)if(S.score>=x[0])r=x;const i=RANKS.indexOf(r),n=RANKS[i+1];return{name:r[1],pct:n?Math.min(100,(S.score-r[0])/(n[0]-r[0])*100):100,next:n}}
+function unlocked(id){if(id<=1)return true;if(id===5)return [1,2,3,4].filter(i=>(S.lv[i]||{}).best>=7).length>=2;return id<=4} // 1–4 åpne, boss krever to beståtte
+function starsOf(id){const b=(S.lv[id]||{}).best||0;return b>=10?"⭐⭐⭐":b>=9?"⭐⭐":b>=7?"⭐":""}
+function topbar(back){return `<div class="top">${back?`<button class="pill" onclick="home()">← Hjem</button>`:`<span class="pill">👤 ${esc(S.name)}</span>`}<span class="pill">🏆 ${S.score}</span></div>`}
+
+/* ===== FORSIDE ===== */
+let jokeT;
+function home(){
+ clearInterval(jokeT);boom(3);
+ if(!S.name){app.innerHTML=`<div class="hero pop"><div class="mascot">💪🤓</div><h1><span>NATURFAG<br>BEAST MODE</span></h1><p class="mut">Øving til prøven i morgen. Ingen tidspress. Bare poeng, muskler og fyrverkeri.</p></div>
+ <div class="card"><b>Hva heter du, sjef?</b><br><br><input id="nm" placeholder="Navnet ditt" maxlength="20"><button class="btn" onclick="setName()">LA OSS KJØRE 🚀</button></div>`;
+ setTimeout(()=>{const i=$("#nm");i&&i.addEventListener("keydown",e=>{if(e.key==="Enter")setName()})},50);return}
+ const r=rank();
+ app.innerHTML=`${topbar()}
+ <div class="hero pop"><div class="mascot">💪🤓🎆</div><h1><span>NATURFAG<br>BEAST MODE</span></h1></div>
+ <div class="joke" id="joke">${JOKES[Math.random()*JOKES.length|0]}</div>
+ <div class="card"><div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px"><span>${r.name}</span><span class="mut">${r.next?`neste: ${r.next[0]}`:"MAKS!"}</span></div><div class="meter"><i style="width:${r.pct}%"></i></div><div class="tip">Hjernemuskelen vokser for hvert riktige svar</div></div>
+ <button class="btn y" onclick="cards(0)">⚡ 1. JUKSELAPPEN (2 min)${S.cards?" ✅":""}</button>
+ <button class="btn" onclick="levels()">🎮 2. QUIZ-NIVÅER</button>
+ <button class="btn b" onclick="oralList()">🗣️ 3. SI DET HØYT (muntlig trening)</button>
+ <button class="btn ghost" onclick="if(confirm('Bytte spiller? Framgangen nullstilles på denne mobilen.')){S={name:'',score:0,lv:{},oral:{},cards:false};save();home()}">Bytt spiller</button>`;
+ jokeT=setInterval(()=>{const j=$("#joke");if(j){j.classList.remove("pop");void j.offsetWidth;j.textContent=JOKES[Math.random()*JOKES.length|0];j.classList.add("pop")}},5000);
+}
+function setName(){const v=($("#nm").value||"").trim();if(!v)return;S.name=v;save();home()}
+
+/* ===== JUKSELAPP ===== */
+function cards(i){
+ clearInterval(jokeT);
+ if(i>=CARDS.length){const first=!S.cards;if(first){S.cards=true;S.score+=200;save()}boom(6);
+  app.innerHTML=`${topbar(1)}<div class="card flash pop"><div class="e">🧠💥</div><div class="t">Jukselappen er lastet inn!</div><div class="d">${first?"+200 oppvarmingspoeng 🔥":"Repetert! Sterkt."}</div></div><button class="btn" onclick="levels()">Videre til quizen 🎮</button><button class="btn ghost" onclick="cards(0)">Se kortene en gang til</button>`;return}
+ const c=CARDS[i];
+ app.innerHTML=`${topbar(1)}<div class="dots">${CARDS.map((_,j)=>`<i class="${j<=i?"on":""}"></i>`).join("")}</div>
+ <div class="card flash pop"><div class="e">${c.e}</div><div class="t">${esc(c.t)}</div><div class="d">${esc(c.d)}</div></div>
+ <div class="row">${i>0?`<button class="btn ghost" style="width:40%" onclick="cards(${i-1})">←</button>`:""}<button class="btn g" onclick="cards(${i+1})">${i===CARDS.length-1?"Ferdig! 💪":"Neste →"}</button></div>
+ <div class="tip">${i+1} av ${CARDS.length} · Les høyt for deg selv – det hjelper på muntlig!</div>`;
+}
+
+/* ===== NIVÅER ===== */
+function levels(){
+ clearInterval(jokeT);
+ app.innerHTML=`${topbar(1)}<h2>Velg nivå 🎮</h2><p class="mut" style="margin-top:-4px">10 spørsmål per runde. 7 riktige = bestått ⭐. Ingen klokke!</p>
+ ${LEVELS.map(l=>{const u=unlocked(l.id);return `<button class="lvl ${u?"":"lock"}" onclick="${u?`play(${l.id})`:"alert('Bestå minst to av nivå 1–4 først 🔒')"}"><span class="ic">${u?l.ic:"🔒"}</span><span><b>${l.name}</b><small>${l.sub}</small></span><span class="stars">${starsOf(l.id)}${(S.lv[l.id]||{}).best!=null?`<br><small>${S.lv[l.id].best}/10</small>`:""}</span></button>`}).join("")}`;
+}
+let G;
+function play(id){
+ const pool=id===5?Q:Q.filter(q=>q[0]===id);
+ G={id,list:shuf(pool).slice(0,10),i:0,ok:0,streak:0,pts:0,res:[]};
+ ask();
+}
+function ask(){
+ const q=G.list[G.i];G.opts=shuf(q[2].map((t,k)=>({t,ok:k===0})));G.done=false;
+ app.innerHTML=`${topbar(1)}<div class="prog">${G.list.map((_,j)=>`<i class="${G.res[j]===1?"ok":G.res[j]===0?"no":j===G.i?"now":""}"></i>`).join("")}</div>
+ <div style="display:flex;justify-content:space-between"><span class="mut">${LEVELS[G.id-1].ic} ${LEVELS[G.id-1].name} · ${G.i+1}/10</span><span class="streak">${G.streak>=2?"🔥 "+G.streak+" på rad":""}</span></div>
+ <div class="q pop">${esc(q[1])}</div>
+ <div id="opts">${G.opts.map((o,k)=>`<button class="opt" onclick="answer(${k})">${esc(o.t)}</button>`).join("")}</div><div id="after"></div>`;
+}
+const PRAISE=["BEAST! 💪","Rått! 🔥","Fyrverkeri! 🎆","Sterk som en okse 🐂","Hjernemuskel +1 🧠","Smash! ⚡"];
+const COMFORT=["Nesten! Nå sitter den 💪","Bra du fikk den nå – den kommer på prøven 😉","Feil er trening for hjernen 🏋️"];
+function answer(k){
+ if(G.done)return;G.done=true;const q=G.list[G.i],o=G.opts[k];
+ const btns=document.querySelectorAll(".opt");
+ G.opts.forEach((x,j)=>{if(x.ok)btns[j].classList.add("ok")});
+ let add=0;
+ if(o.ok){G.ok++;G.streak++;add=100+Math.min(100,(G.streak-1)*20);G.pts+=add;G.res[G.i]=1;if(G.streak%3===0)boom(2)}
+ else{btns[k].classList.add("no","shake");G.streak=0;G.res[G.i]=0}
+ $("#after").innerHTML=`<div class="fb ${o.ok?"ok":"no"} pop"><b>${o.ok?PRAISE[Math.random()*PRAISE.length|0]+` +${add}`:COMFORT[Math.random()*COMFORT.length|0]}</b>${esc(q[3])}</div>
+ <button class="btn ${o.ok?"g":""}" onclick="nextQ()">${G.i===9?"Se resultatet 🏁":"Neste →"}</button>`;
+ $("#after").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function nextQ(){G.i++;if(G.i<10)ask();else finish()}
+function finish(){
+ const id=G.id,prev=(S.lv[id]||{}).best||0;
+ let bonus=G.ok===10?500:G.ok>=9?250:G.ok>=7?100:0;
+ S.score+=G.pts+bonus;S.lv[id]={best:Math.max(prev,G.ok)};save();
+ const pass=G.ok>=7;if(pass)boom(G.ok===10?14:8);
+ const msg=G.ok===10?"PERFEKT RUNDE! Du er klar for prøven 🦍":G.ok>=9?"Nesten perfekt – sinnssykt bra!":G.ok>=7?"Bestått! Sterkt jobba 💪":G.ok>=5?"Godt i gang! Én runde til, så sitter det.":"Oppvarming fullført. Kjør igjen – du lærer av hver runde!";
+ app.innerHTML=`${topbar(1)}<div class="card flash pop"><div class="e">${G.ok===10?"🏆":pass?"💪":"🏋️"}</div><div class="big">${G.ok}/10</div><div class="t">${msg}</div><div class="d">+${G.pts} poeng${bonus?` · bonus +${bonus}`:""}<br>${pass?starsOf(id):""}</div></div>
+ <button class="btn ${pass?"":"y"}" onclick="play(${id})">${pass?"Spill igjen for flere stjerner":"Prøv igjen 🔁"}</button>
+ ${pass&&id<5&&unlocked(id+1)?`<button class="btn g" onclick="play(${id+1})">Neste nivå →</button>`:""}
+ <button class="btn ghost" onclick="levels()">Til nivåene</button>`;
+}
+
+/* ===== MUNTLIG ===== */
+function oralList(){
+ clearInterval(jokeT);
+ const done=Object.keys(S.oral).length;
+ app.innerHTML=`${topbar(1)}<h2>Si det høyt 🗣️</h2>
+ <div class="card"><b>Slik gjør du:</b><br>1. Les spørsmålet.<br>2. Svar HØYT, som om læreren spør.<br>3. Trykk for å se stikkordene og kryss av det du fikk med.<br><span class="mut">Tips: Si det til mamma/pappa – eller til speilet 😎</span></div>
+ <button class="btn b" onclick="oral(${firstOral()})">${done?"Fortsett":"Start"} (${done}/${ORAL.length} øvd)</button>
+ <button class="btn ghost" onclick="oral(Math.random()*ORAL.length|0)">🎲 Tilfeldig spørsmål</button>`;
+}
+function firstOral(){for(let i=0;i<ORAL.length;i++)if(!S.oral[i])return i;return Math.random()*ORAL.length|0}
+let OC;
+function oral(i){
+ OC={i,on:[]};const o=ORAL[i];
+ app.innerHTML=`${topbar(1)}<div class="mut">Muntlig ${i+1}/${ORAL.length} ${S.oral[i]?"· øvd ✅":""}</div>
+ <div class="card flash pop" style="min-height:180px"><div class="e">🎤</div><div class="t">${esc(o.q)}</div><div class="d mut" style="font-size:15px">Svar høyt først – ikke jukse 😉</div></div>
+ <div id="kw"><button class="btn b" onclick="showKw()">Jeg har sagt det høyt ✅</button></div>`;
+}
+function showKw(){
+ const o=ORAL[OC.i];
+ $("#kw").innerHTML=`<p style="font-weight:800;margin:4px 0 8px">Kryss av det du fikk med:</p>${o.k.map((k,j)=>`<button class="kw" id="k${j}" onclick="tog(${j})"><span class="bx"></span>${esc(k)}</button>`).join("")}
+ <button class="btn g" style="margin-top:10px" onclick="oralDone()">Ferdig →</button>`;
+}
+function tog(j){const e=$("#k"+j),n=OC.on.indexOf(j);if(n<0){OC.on.push(j);e.classList.add("on");e.querySelector(".bx").textContent="✓"}else{OC.on.splice(n,1);e.classList.remove("on");e.querySelector(".bx").textContent=""}}
+function oralDone(){
+ const o=ORAL[OC.i],n=OC.on.length,all=n===o.k.length,add=n*50+(all?100:0);
+ S.score+=add;S.oral[OC.i]=Math.max(S.oral[OC.i]||0,n);save();if(all)boom(5);
+ const nxt=firstOral();
+ app.innerHTML=`${topbar(1)}<div class="card flash pop"><div class="e">${all?"🎆":n>=o.k.length/2?"💪":"🏋️"}</div><div class="t">${all?"Alt med! Læreren blir imponert":n?`${n} av ${o.k.length} – bra! Si den en gang til med alle stikkordene`:"Les stikkordene høyt én gang, så prøv igjen"}</div><div class="d">+${add} poeng</div></div>
+ ${all?"":`<button class="btn y" onclick="oral(${OC.i})">Prøv samme igjen 🔁</button>`}
+ <button class="btn b" onclick="oral(${nxt===OC.i?(OC.i+1)%ORAL.length:nxt})">Neste spørsmål →</button>
+ <button class="btn ghost" onclick="home()">Hjem</button>`;
+}
+
+/* ===== FYRVERKERI ===== */
+const cv=$("#fw"),cx=cv.getContext("2d");let P=[],raf=0;
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",rs);
+const COLS=["#ff3d7f","#ffd23f","#2ee59d","#3fa9ff","#c084fc","#ff8a3d"];
+function burst(){const x=cv.width*(.15+Math.random()*.7),y=cv.height*(.12+Math.random()*.4),c=COLS[Math.random()*COLS.length|0],n=60;
+ for(let i=0;i<n;i++){const a=Math.PI*2*i/n,s=(2+Math.random()*3)*devicePixelRatio;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c})}}
+function boom(k){for(let i=0;i<k;i++)setTimeout(burst,i*260);if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);
+ P=P.filter(p=>p.l>0);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.05*devicePixelRatio;p.vx*=.985;p.vy*=.985;p.l-=.013;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,2.4*devicePixelRatio,0,7);cx.fill()}
+ cx.globalAlpha=1;raf=P.length?requestAnimationFrame(tick):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+
+home();
+</script>
+</body>
+</html>
